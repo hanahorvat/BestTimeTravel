@@ -48,15 +48,16 @@ Za zagon potrebujete le nameščen Python 3.
 
 V korenski mapi projekta zaženite:
 
-# macOS / Linux:
+### macOS / Linux:
 python3 app.py
 
-# Windows:
+### Windows:
 python app.py
 
 
 ## Primer izpisa v konzoli
 
+```text
 Rezultati filtriranja
 ============================================================================================
 ID      | Destinacija    | Datum odhoda | Ocena vremena | Cena let+hotel  | Opomba         
@@ -70,8 +71,8 @@ PON09   | Dubrovnik (Hrvaska) | 2026-05-25   | 85/100        | 435.0 €        
 
 filtrirano.json
 filtrirano.xml
+```
 
-
-Po zagnu se v korenski mapi ustvarita:
+Po zagonu se v korenski mapi ustvarita:
 - filtrirano.json: Seznam JSON objektov z vsemi združenimi atributi filtriranih ponudb.
 - filtrirano.xml: XML dokument s korenskim elementom <filtriranePonudbe> in podznačkami <priporocilo>.
