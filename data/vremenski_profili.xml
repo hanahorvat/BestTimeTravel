@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vremenskiProfili>
+  <vremenskiProfil id="VREM01" destinacijaId="DEST01">
+    <datumZajema>2026-05-15</datumZajema>
+    <mesecIme>Maj</mesecIme>
+    <povprecnaTemp>28.5</povprecnaTemp>
+    <dezevniDnevi>4</dezevniDnevi>
+    <vremeOcena>92</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM02" destinacijaId="DEST02">
+    <datumZajema>2026-06-10</datumZajema>
+    <mesecIme>Junij</mesecIme>
+    <povprecnaTemp>25.0</povprecnaTemp>
+    <dezevniDnevi>2</dezevniDnevi>
+    <vremeOcena>95</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM03" destinacijaId="DEST03">
+    <datumZajema>2026-09-12</datumZajema>
+    <mesecIme>September</mesecIme>
+    <povprecnaTemp>26.2</povprecnaTemp>
+    <dezevniDnevi>3</dezevniDnevi>
+    <vremeOcena>90</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM04" destinacijaId="DEST04">
+    <datumZajema>2026-09-20</datumZajema>
+    <mesecIme>September</mesecIme>
+    <povprecnaTemp>30.1</povprecnaTemp>
+    <dezevniDnevi>14</dezevniDnevi>
+    <vremeOcena>45</vremeOcena>
+    <opozorilo>Nevarnost tropskih neviht</opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM05" destinacijaId="DEST05">
+    <datumZajema>2026-04-18</datumZajema>
+    <mesecIme>April</mesecIme>
+    <povprecnaTemp>23.0</povprecnaTemp>
+    <dezevniDnevi>3</dezevniDnevi>
+    <vremeOcena>88</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM06" destinacijaId="DEST06">
+    <datumZajema>2026-05-22</datumZajema>
+    <mesecIme>Maj</mesecIme>
+    <povprecnaTemp>24.1</povprecnaTemp>
+    <dezevniDnevi>5</dezevniDnevi>
+    <vremeOcena>86</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM07" destinacijaId="DEST07">
+    <datumZajema>2026-06-05</datumZajema>
+    <mesecIme>Junij</mesecIme>
+    <povprecnaTemp>27.0</povprecnaTemp>
+    <dezevniDnevi>2</dezevniDnevi>
+    <vremeOcena>94</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM08" destinacijaId="DEST08">
+    <datumZajema>2026-07-15</datumZajema>
+    <mesecIme>Julij</mesecIme>
+    <povprecnaTemp>29.0</povprecnaTemp>
+    <dezevniDnevi>19</dezevniDnevi>
+    <vremeOcena>40</vremeOcena>
+    <opozorilo>Monsunsko obdobje</opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM09" destinacijaId="DEST09">
+    <datumZajema>2026-05-28</datumZajema>
+    <mesecIme>Maj</mesecIme>
+    <povprecnaTemp>23.8</povprecnaTemp>
+    <dezevniDnevi>6</dezevniDnevi>
+    <vremeOcena>85</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+  <vremenskiProfil id="VREM10" destinacijaId="DEST10">
+    <datumZajema>2026-06-15</datumZajema>
+    <mesecIme>Junij</mesecIme>
+    <povprecnaTemp>25.6</povprecnaTemp>
+    <dezevniDnevi>4</dezevniDnevi>
+    <vremeOcena>89</vremeOcena>
+    <opozorilo></opozorilo>
+  </vremenskiProfil>
+</vremenskiProfili>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<destinacije>
+  <destinacija id="DEST01">
+    <naziv>Bali</naziv>
+    <drzava>Indonezija</drzava>
+    <letalisceIata>DPS</letalisceIata>
+    <regija>Jugovzhodna Azija</regija>
+  </destinacija>
+  <destinacija id="DEST02">
+    <naziv>Algarve</naziv>
+    <drzava>Portugalska</drzava>
+    <letalisceIata>FAO</letalisceIata>
+    <regija>Juzna Evropa</regija>
+  </destinacija>
+  <destinacija id="DEST03">
+    <naziv>Kreta</naziv>
+    <drzava>Grcija</drzava>
+    <letalisceIata>HER</letalisceIata>
+    <regija>Sredozemlje</regija>
+  </destinacija>
+  <destinacija id="DEST04">
+    <naziv>Kankun</naziv>
+    <drzava>Mehika</drzava>
+    <letalisceIata>CUN</letalisceIata>
+    <regija>Srednja Amerika</regija>
+  </destinacija>
+  <destinacija id="DEST05">
+    <naziv>Tenerife</naziv>
+    <drzava>Spanija</drzava>
+    <letalisceIata>TFS</letalisceIata>
+    <regija>Atlantski otoki</regija>
+  </destinacija>
+  <destinacija id="DEST06">
+    <naziv>Krf</naziv>
+    <drzava>Grcija</drzava>
+    <letalisceIata>CFU</letalisceIata>
+    <regija>Sredozemlje</regija>
+  </destinacija>
+  <destinacija id="DEST07">
+    <naziv>Majorka</naziv>
+    <drzava>Spanija</drzava>
+    <letalisceIata>PMI</letalisceIata>
+    <regija>Sredozemlje</regija>
+  </destinacija>
+  <destinacija id="DEST08">
+    <naziv>Phuket</naziv>
+    <drzava>Tajska</drzava>
+    <letalisceIata>HKT</letalisceIata>
+    <regija>Jugovzhodna Azija</regija>
+  </destinacija>
+  <destinacija id="DEST09">
+    <naziv>Dubrovnik</naziv>
+    <drzava>Hrvaska</drzava>
+    <letalisceIata>DBV</letalisceIata>
+    <regija>Jadran</regija>
+  </destinacija>
+  <destinacija id="DEST10">
+    <naziv>Nica</naziv>
+    <drzava>Francija</drzava>
+    <letalisceIata>NCE</letalisceIata>
+    <regija>Azurna obala</regija>
+  </destinacija>
+</destinacije>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ponudbe>
+  <ponudba id="PON01" destinacijaId="DEST01">
+    <datumOdhoda>2026-05-10</datumOdhoda>
+    <cenaLetaEur>520.00</cenaLetaEur>
+    <cenaHotelaEur>380.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba>Vkljucena prtljaga</opomba>
+  </ponudba>
+  <ponudba id="PON02" destinacijaId="DEST02">
+    <datumOdhoda>2026-06-08</datumOdhoda>
+    <cenaLetaEur>160.00</cenaLetaEur>
+    <cenaHotelaEur>450.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba></opomba>
+  </ponudba>
+  <ponudba id="PON03" destinacijaId="DEST03">
+    <datumOdhoda>2026-09-10</datumOdhoda>
+    <cenaLetaEur>190.00</cenaLetaEur>
+    <cenaHotelaEur>320.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba>Zajtrk vkljucen</opomba>
+  </ponudba>
+  <ponudba id="PON04" destinacijaId="DEST04">
+    <datumOdhoda>2026-09-18</datumOdhoda>
+    <cenaLetaEur>690.00</cenaLetaEur>
+    <cenaHotelaEur>410.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba></opomba>
+  </ponudba>
+  <ponudba id="PON05" destinacijaId="DEST05">
+    <datumOdhoda>2026-04-14</datumOdhoda>
+    <cenaLetaEur>210.00</cenaLetaEur>
+    <cenaHotelaEur>390.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba></opomba>
+  </ponudba>
+  <ponudba id="PON06" destinacijaId="DEST06">
+    <datumOdhoda>2026-05-20</datumOdhoda>
+    <cenaLetaEur>130.00</cenaLetaEur>
+    <cenaHotelaEur>270.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba>Last minute cena</opomba>
+  </ponudba>
+  <ponudba id="PON07" destinacijaId="DEST07">
+    <datumOdhoda>2026-06-02</datumOdhoda>
+    <cenaLetaEur>145.00</cenaLetaEur>
+    <cenaHotelaEur>490.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba></opomba>
+  </ponudba>
+  <ponudba id="PON08" destinacijaId="DEST08">
+    <datumOdhoda>2026-07-10</datumOdhoda>
+    <cenaLetaEur>580.00</cenaLetaEur>
+    <cenaHotelaEur>210.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba>Nizka sezona</opomba>
+  </ponudba>
+  <ponudba id="PON09" destinacijaId="DEST09">
+    <datumOdhoda>2026-05-25</datumOdhoda>
+    <cenaLetaEur>95.00</cenaLetaEur>
+    <cenaHotelaEur>340.00</cenaHotelaEur>
+    <steviloNoci>5</steviloNoci>
+    <opomba></opomba>
+  </ponudba>
+  <ponudba id="PON10" destinacijaId="DEST10">
+    <datumOdhoda>2026-06-12</datumOdhoda>
+    <cenaLetaEur>180.00</cenaLetaEur>
+    <cenaHotelaEur>620.00</cenaHotelaEur>
+    <steviloNoci>7</steviloNoci>
+    <opomba>Visok standard</opomba>
+  </ponudba>
+</ponudbe>

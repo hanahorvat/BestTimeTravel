@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<filtriranePonudbe>
+  <priporocilo id="PON03" destinacijaId="DEST03">
+    <destinacija>Kreta</destinacija>
+    <drzava>Grcija</drzava>
+    <letalisce>HER</letalisce>
+    <regija>Sredozemlje</regija>
+    <datumOdhoda>2026-09-10</datumOdhoda>
+    <steviloNoci>7</steviloNoci>
+    <cenaLetaEur>190.0</cenaLetaEur>
+    <cenaHotelaEur>320.0</cenaHotelaEur>
+    <skupnaCenaEur>510.0</skupnaCenaEur>
+    <mesec>September</mesec>
+    <povprecnaTemp>26.2</povprecnaTemp>
+    <dezevniDnevi>3</dezevniDnevi>
+    <vremeOcena>90</vremeOcena>
+    <opozorilo />
+    <opomba>Zajtrk vkljucen</opomba>
+  </priporocilo>
+  <priporocilo id="PON06" destinacijaId="DEST06">
+    <destinacija>Krf</destinacija>
+    <drzava>Grcija</drzava>
+    <letalisce>CFU</letalisce>
+    <regija>Sredozemlje</regija>
+    <datumOdhoda>2026-05-20</datumOdhoda>
+    <steviloNoci>7</steviloNoci>
+    <cenaLetaEur>130.0</cenaLetaEur>
+    <cenaHotelaEur>270.0</cenaHotelaEur>
+    <skupnaCenaEur>400.0</skupnaCenaEur>
+    <mesec>Maj</mesec>
+    <povprecnaTemp>24.1</povprecnaTemp>
+    <dezevniDnevi>5</dezevniDnevi>
+    <vremeOcena>86</vremeOcena>
+    <opozorilo />
+    <opomba>Last minute cena</opomba>
+  </priporocilo>
+  <priporocilo id="PON09" destinacijaId="DEST09">
+    <destinacija>Dubrovnik</destinacija>
+    <drzava>Hrvaska</drzava>
+    <letalisce>DBV</letalisce>
+    <regija>Jadran</regija>
+    <datumOdhoda>2026-05-25</datumOdhoda>
+    <steviloNoci>5</steviloNoci>
+    <cenaLetaEur>95.0</cenaLetaEur>
+    <cenaHotelaEur>340.0</cenaHotelaEur>
+    <skupnaCenaEur>435.0</skupnaCenaEur>
+    <mesec>Maj</mesec>
+    <povprecnaTemp>23.8</povprecnaTemp>
+    <dezevniDnevi>6</dezevniDnevi>
+    <vremeOcena>85</vremeOcena>
+    <opozorilo />
+    <opomba />
+  </priporocilo>
+</filtriranePonudbe>
