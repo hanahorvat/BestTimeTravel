@@ -35,7 +35,7 @@ V mapi data/ se nahajajo tri med seboj povezane XML datoteke (vsaka vsebuje 10 z
 Aplikacija je napisana v jeziku Python 3 (brez zunanjih odvisnosti, uporablja vgrajeni knjižnici xml.etree.ElementTree in json) in izvaja naslednje korake:
 - Branje in deserializacija: Naloži vse tri XML datoteke in pretvori XML elemente v Python objekte (Destinacija, VremenskiProfil, Ponudba).
 - Povezovanje podatkov: Združi podatke prek atributa destinacijaId v enovite zapise.
-- Filtriranje ("Sweet Spot" kriterij):
+- Filtriranje ("Sweet Spot" kriterij): Vpraša za user imput
     - Ocena vremena $\ge 85 / 100$ (ugodno, sončno vreme),
     - Skupna cena leta in hotela $\le 650\text{ EUR}$,
     - Datum odhoda po 2026-05-01.

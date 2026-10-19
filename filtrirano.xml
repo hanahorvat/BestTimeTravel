@@ -1,5 +1,22 @@
 <?xml version='1.0' encoding='utf-8'?>
 <filtriranePonudbe>
+  <priporocilo id="PON02" destinacijaId="DEST02">
+    <destinacija>Algarve</destinacija>
+    <drzava>Portugalska</drzava>
+    <letalisce>FAO</letalisce>
+    <regija>Juzna Evropa</regija>
+    <datumOdhoda>2026-06-08</datumOdhoda>
+    <steviloNoci>7</steviloNoci>
+    <cenaLetaEur>160.0</cenaLetaEur>
+    <cenaHotelaEur>450.0</cenaHotelaEur>
+    <skupnaCenaEur>610.0</skupnaCenaEur>
+    <mesec>Junij</mesec>
+    <povprecnaTemp>25.0</povprecnaTemp>
+    <dezevniDnevi>2</dezevniDnevi>
+    <vremeOcena>95</vremeOcena>
+    <opozorilo />
+    <opomba />
+  </priporocilo>
   <priporocilo id="PON03" destinacijaId="DEST03">
     <destinacija>Kreta</destinacija>
     <drzava>Grcija</drzava>
@@ -17,37 +34,20 @@
     <opozorilo />
     <opomba>Zajtrk vkljucen</opomba>
   </priporocilo>
-  <priporocilo id="PON06" destinacijaId="DEST06">
-    <destinacija>Krf</destinacija>
-    <drzava>Grcija</drzava>
-    <letalisce>CFU</letalisce>
+  <priporocilo id="PON07" destinacijaId="DEST07">
+    <destinacija>Majorka</destinacija>
+    <drzava>Spanija</drzava>
+    <letalisce>PMI</letalisce>
     <regija>Sredozemlje</regija>
-    <datumOdhoda>2026-05-20</datumOdhoda>
+    <datumOdhoda>2026-06-02</datumOdhoda>
     <steviloNoci>7</steviloNoci>
-    <cenaLetaEur>130.0</cenaLetaEur>
-    <cenaHotelaEur>270.0</cenaHotelaEur>
-    <skupnaCenaEur>400.0</skupnaCenaEur>
-    <mesec>Maj</mesec>
-    <povprecnaTemp>24.1</povprecnaTemp>
-    <dezevniDnevi>5</dezevniDnevi>
-    <vremeOcena>86</vremeOcena>
-    <opozorilo />
-    <opomba>Last minute cena</opomba>
-  </priporocilo>
-  <priporocilo id="PON09" destinacijaId="DEST09">
-    <destinacija>Dubrovnik</destinacija>
-    <drzava>Hrvaska</drzava>
-    <letalisce>DBV</letalisce>
-    <regija>Jadran</regija>
-    <datumOdhoda>2026-05-25</datumOdhoda>
-    <steviloNoci>5</steviloNoci>
-    <cenaLetaEur>95.0</cenaLetaEur>
-    <cenaHotelaEur>340.0</cenaHotelaEur>
-    <skupnaCenaEur>435.0</skupnaCenaEur>
-    <mesec>Maj</mesec>
-    <povprecnaTemp>23.8</povprecnaTemp>
-    <dezevniDnevi>6</dezevniDnevi>
-    <vremeOcena>85</vremeOcena>
+    <cenaLetaEur>145.0</cenaLetaEur>
+    <cenaHotelaEur>490.0</cenaHotelaEur>
+    <skupnaCenaEur>635.0</skupnaCenaEur>
+    <mesec>Junij</mesec>
+    <povprecnaTemp>27.0</povprecnaTemp>
+    <dezevniDnevi>2</dezevniDnevi>
+    <vremeOcena>94</vremeOcena>
     <opozorilo />
     <opomba />
   </priporocilo>

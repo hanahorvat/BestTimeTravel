@@ -195,8 +195,14 @@ if __name__ == "__main__":
     destinacije, vremena, ponudbe = nalozi_podatke()
     vsi_zdruzeni = zdruzi_podatke(destinacije, vremena, ponudbe)
 
+    print("Kakšno oceno vremena želite:")
+    min_vreme_ocena = float(input())
+
+    print("Kolikšna je maximalna cena:")
+    max_cena = float(input())
+
     filtrirani_rezultati = filtriraj(
-        vsi_zdruzeni, min_vreme_ocena=85, max_cena=600.0, datum_po="2026-05-01" #parametri za filtriranje
+        vsi_zdruzeni, min_vreme_ocena, max_cena, datum_po="2026-05-01" #parametri za filtriranje
     )
 
     print(
