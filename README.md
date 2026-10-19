@@ -12,6 +12,7 @@ Best Time Travel, popotnikom identificira optimalno časovno okno za potovanje n
 ├── filtrirano.json
 ├── filtrirano.xml
 └── README.md
+```
 
 
 ## Podatkovni model in XML entitete
