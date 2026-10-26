@@ -1,0 +1,623 @@
+{
+  "destinations": [
+    {
+      "name": "Bali (Denpasar)",
+      "iata": "DPS",
+      "source_url": "https://en.wikipedia.org/wiki/Denpasar",
+      "table_title": "Climate data for Denpasar ( Ngurah Rai International Airport ) (1991–2020 normals, extremes 1999–2023)",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 30.9,
+            "Feb": 30.9,
+            "Mar": 31.0,
+            "Apr": 31.0,
+            "May": 30.5,
+            "Jun": 29.8,
+            "Jul": 29.0,
+            "Aug": 29.1,
+            "Sep": 30.0,
+            "Oct": 31.0,
+            "Nov": 31.6,
+            "Dec": 30.8
+          },
+          "year": 30.5
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 27.9,
+            "Feb": 27.9,
+            "Mar": 28.0,
+            "Apr": 28.1,
+            "May": 27.7,
+            "Jun": 27.1,
+            "Jul": 26.5,
+            "Aug": 26.2,
+            "Sep": 26.7,
+            "Oct": 27.6,
+            "Nov": 28.1,
+            "Dec": 27.9
+          },
+          "year": 27.5
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 25.1,
+            "Feb": 25.0,
+            "Mar": 25.0,
+            "Apr": 25.1,
+            "May": 24.9,
+            "Jun": 24.6,
+            "Jul": 24.1,
+            "Aug": 23.8,
+            "Sep": 23.8,
+            "Oct": 24.6,
+            "Nov": 25.3,
+            "Dec": 25.3
+          },
+          "year": 24.7
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 388.4,
+            "Feb": 298.7,
+            "Mar": 213.9,
+            "Apr": 114.5,
+            "May": 72.8,
+            "Jun": 50.8,
+            "Jul": 29.7,
+            "Aug": 16.1,
+            "Sep": 40.7,
+            "Oct": 67.9,
+            "Nov": 149.4,
+            "Dec": 299.3
+          },
+          "year": 1742.2
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 18.8,
+            "Feb": 16.5,
+            "Mar": 13.3,
+            "Apr": 8.8,
+            "May": 6.5,
+            "Jun": 4.7,
+            "Jul": 3.3,
+            "Aug": 1.9,
+            "Sep": 2.8,
+            "Oct": 4.8,
+            "Nov": 10.3,
+            "Dec": 15.9
+          },
+          "year": 107.6
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 197.0,
+            "Feb": 190.4,
+            "Mar": 222.1,
+            "Apr": 237.9,
+            "May": 264.6,
+            "Jun": 239.8,
+            "Jul": 262.6,
+            "Aug": 277.4,
+            "Sep": 269.6,
+            "Oct": 281.1,
+            "Nov": 246.4,
+            "Dec": 186.2
+          },
+          "year": 2875.1
+        }
+      }
+    },
+    {
+      "name": "Lizbona",
+      "iata": "LIS",
+      "source_url": "https://en.wikipedia.org/wiki/Lisbon",
+      "table_title": "Climate data for Lisbon (Instituto Geofísico D. Luís) (1991–2020 normals, extremes 1854–present)",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 15.1,
+            "Feb": 16.4,
+            "Mar": 18.9,
+            "Apr": 20.4,
+            "May": 23.1,
+            "Jun": 26.1,
+            "Jul": 28.2,
+            "Aug": 28.8,
+            "Sep": 26.6,
+            "Oct": 22.8,
+            "Nov": 18.1,
+            "Dec": 15.4
+          },
+          "year": 21.7
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 11.8,
+            "Feb": 12.8,
+            "Mar": 14.9,
+            "Apr": 16.3,
+            "May": 18.8,
+            "Jun": 21.5,
+            "Jul": 23.2,
+            "Aug": 23.8,
+            "Sep": 22.1,
+            "Oct": 19.1,
+            "Nov": 15.0,
+            "Dec": 12.4
+          },
+          "year": 17.6
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 8.6,
+            "Feb": 9.1,
+            "Mar": 11.0,
+            "Apr": 12.3,
+            "May": 14.4,
+            "Jun": 16.8,
+            "Jul": 18.2,
+            "Aug": 18.8,
+            "Sep": 17.6,
+            "Oct": 15.3,
+            "Nov": 11.8,
+            "Dec": 9.4
+          },
+          "year": 13.6
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 103.8,
+            "Feb": 77.8,
+            "Mar": 68.7,
+            "Apr": 71.8,
+            "May": 57.8,
+            "Jun": 14.1,
+            "Jul": 2.6,
+            "Aug": 5.4,
+            "Sep": 38.6,
+            "Oct": 110.6,
+            "Nov": 133.9,
+            "Dec": 108.5
+          },
+          "year": 793.6
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 10.0,
+            "Feb": 7.9,
+            "Mar": 7.6,
+            "Apr": 7.9,
+            "May": 5.8,
+            "Jun": 2.0,
+            "Jul": 0.6,
+            "Aug": 1.1,
+            "Sep": 3.8,
+            "Oct": 8.7,
+            "Nov": 9.9,
+            "Dec": 10.0
+          },
+          "year": 75.3
+        },
+        "humidity_pct": {
+          "monthly": {
+            "Jan": 80.5,
+            "Feb": 78.3,
+            "Mar": 76.9,
+            "Apr": 76.8,
+            "May": 74.8,
+            "Jun": 75.3,
+            "Jul": 75.2,
+            "Aug": 74.8,
+            "Sep": 76.3,
+            "Oct": 79.2,
+            "Nov": 79.7,
+            "Dec": 81.5
+          },
+          "year": 77.4
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 158.6,
+            "Feb": 174.7,
+            "Mar": 216.0,
+            "Apr": 248.0,
+            "May": 296.8,
+            "Jun": 322.2,
+            "Jul": 349.7,
+            "Aug": 339.9,
+            "Sep": 259.8,
+            "Oct": 196.4,
+            "Nov": 163.1,
+            "Dec": 149.7
+          },
+          "year": 2874.9
+        }
+      }
+    },
+    {
+      "name": "Barcelona",
+      "iata": "BCN",
+      "source_url": "https://en.wikipedia.org/wiki/Barcelona",
+      "table_title": "Climate data for Barcelona Airport (1991–2020 normals) at 15 km (9.3 mi) from the city centre (extremes 1913–present)",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 14.0,
+            "Feb": 14.5,
+            "Mar": 16.4,
+            "Apr": 18.5,
+            "May": 21.7,
+            "Jun": 25.5,
+            "Jul": 28.3,
+            "Aug": 28.9,
+            "Sep": 26.0,
+            "Oct": 22.3,
+            "Nov": 17.6,
+            "Dec": 14.5
+          },
+          "year": 20.7
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 9.7,
+            "Feb": 10.2,
+            "Mar": 12.3,
+            "Apr": 14.5,
+            "May": 17.8,
+            "Jun": 21.7,
+            "Jul": 24.5,
+            "Aug": 25.1,
+            "Sep": 22.1,
+            "Oct": 18.3,
+            "Nov": 13.3,
+            "Dec": 10.4
+          },
+          "year": 16.7
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 5.5,
+            "Feb": 5.9,
+            "Mar": 8.1,
+            "Apr": 10.4,
+            "May": 13.8,
+            "Jun": 17.9,
+            "Jul": 20.8,
+            "Aug": 21.3,
+            "Sep": 18.0,
+            "Oct": 14.3,
+            "Nov": 9.1,
+            "Dec": 6.2
+          },
+          "year": 12.6
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 41.3,
+            "Feb": 30.1,
+            "Mar": 41.7,
+            "Apr": 47.3,
+            "May": 41.9,
+            "Jun": 26.3,
+            "Jul": 27.3,
+            "Aug": 51.2,
+            "Sep": 86.1,
+            "Oct": 82.1,
+            "Nov": 45.5,
+            "Dec": 37.3
+          },
+          "year": 558.1
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 4.2,
+            "Feb": 3.4,
+            "Mar": 4.4,
+            "Apr": 5.6,
+            "May": 4.6,
+            "Jun": 3.1,
+            "Jul": 2.1,
+            "Aug": 4.2,
+            "Sep": 6.0,
+            "Oct": 6.4,
+            "Nov": 4.6,
+            "Dec": 3.9
+          },
+          "year": 52.5
+        },
+        "humidity_pct": {
+          "monthly": {
+            "Jan": 68.0,
+            "Feb": 67.0,
+            "Mar": 68.0,
+            "Apr": 68.0,
+            "May": 67.0,
+            "Jun": 65.0,
+            "Jul": 65.0,
+            "Aug": 66.0,
+            "Sep": 68.0,
+            "Oct": 72.0,
+            "Nov": 69.0,
+            "Dec": 69.0
+          },
+          "year": 68.0
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 136.0,
+            "Feb": 164.0,
+            "Mar": 214.0,
+            "Apr": 228.0,
+            "May": 257.0,
+            "Jun": 267.0,
+            "Jul": 298.0,
+            "Aug": 273.0,
+            "Sep": 222.0,
+            "Oct": 177.0,
+            "Nov": 135.0,
+            "Dec": 118.0
+          },
+          "year": 2489.0
+        }
+      }
+    },
+    {
+      "name": "Bangkok",
+      "iata": "BKK",
+      "source_url": "https://en.wikipedia.org/wiki/Bangkok",
+      "table_title": "Climate data for Bangkok Metropolis (1991–2020, extremes 1951–present)",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 32.7,
+            "Feb": 33.7,
+            "Mar": 34.7,
+            "Apr": 35.7,
+            "May": 35.1,
+            "Jun": 34.1,
+            "Jul": 33.5,
+            "Aug": 33.3,
+            "Sep": 33.2,
+            "Oct": 33.3,
+            "Nov": 33.1,
+            "Dec": 32.3
+          },
+          "year": 33.7
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 27.4,
+            "Feb": 28.6,
+            "Mar": 29.7,
+            "Apr": 30.7,
+            "May": 30.3,
+            "Jun": 29.7,
+            "Jul": 29.2,
+            "Aug": 29.2,
+            "Sep": 28.6,
+            "Oct": 28.4,
+            "Nov": 28.4,
+            "Dec": 27.3
+          },
+          "year": 28.9
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 23.4,
+            "Feb": 24.8,
+            "Mar": 26.4,
+            "Apr": 27.2,
+            "May": 26.9,
+            "Jun": 26.4,
+            "Jul": 26.1,
+            "Aug": 25.9,
+            "Sep": 25.4,
+            "Oct": 25.2,
+            "Nov": 24.7,
+            "Dec": 23.2
+          },
+          "year": 25.4
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 23.6,
+            "Feb": 21.4,
+            "Mar": 51.0,
+            "Apr": 93.3,
+            "May": 216.8,
+            "Jun": 198.5,
+            "Jul": 189.7,
+            "Aug": 227.1,
+            "Sep": 335.9,
+            "Oct": 288.7,
+            "Nov": 44.6,
+            "Dec": 11.6
+          },
+          "year": 1702.1
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 1.9,
+            "Feb": 1.9,
+            "Mar": 3.4,
+            "Apr": 5.4,
+            "May": 12.4,
+            "Jun": 13.4,
+            "Jul": 14.1,
+            "Aug": 15.6,
+            "Sep": 18.0,
+            "Oct": 14.4,
+            "Nov": 3.8,
+            "Dec": 1.0
+          },
+          "year": 105.3
+        },
+        "humidity_pct": {
+          "monthly": {
+            "Jan": 67.9,
+            "Feb": 70.5,
+            "Mar": 72.6,
+            "Apr": 72.0,
+            "May": 74.4,
+            "Jun": 75.2,
+            "Jul": 75.5,
+            "Aug": 76.4,
+            "Sep": 79.3,
+            "Oct": 78.0,
+            "Nov": 68.8,
+            "Dec": 65.6
+          },
+          "year": 73.0
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 216.0,
+            "Feb": 215.8,
+            "Mar": 234.2,
+            "Apr": 226.6,
+            "May": 196.2,
+            "Jun": 158.4,
+            "Jul": 140.7,
+            "Aug": 128.9,
+            "Sep": 129.6,
+            "Oct": 157.5,
+            "Nov": 194.8,
+            "Dec": 213.5
+          },
+          "year": 2212.2
+        }
+      }
+    },
+    {
+      "name": "Dubrovnik",
+      "iata": "DBV",
+      "source_url": "https://en.wikipedia.org/wiki/Dubrovnik",
+      "table_title": "Climate data for Dubrovnik (1971–2000, extremes 1961–2019)",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 12.3,
+            "Feb": 12.6,
+            "Mar": 14.4,
+            "Apr": 16.9,
+            "May": 21.5,
+            "Jun": 25.3,
+            "Jul": 28.2,
+            "Aug": 28.5,
+            "Sep": 25.1,
+            "Oct": 21.1,
+            "Nov": 16.6,
+            "Dec": 13.4
+          },
+          "year": 19.7
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 9.2,
+            "Feb": 9.4,
+            "Mar": 11.1,
+            "Apr": 13.8,
+            "May": 18.3,
+            "Jun": 22.0,
+            "Jul": 24.6,
+            "Aug": 24.8,
+            "Sep": 21.4,
+            "Oct": 17.6,
+            "Nov": 13.3,
+            "Dec": 10.3
+          },
+          "year": 16.3
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 6.6,
+            "Feb": 6.8,
+            "Mar": 8.4,
+            "Apr": 11.0,
+            "May": 15.3,
+            "Jun": 18.9,
+            "Jul": 21.4,
+            "Aug": 21.6,
+            "Sep": 18.4,
+            "Oct": 14.9,
+            "Nov": 10.7,
+            "Dec": 7.8
+          },
+          "year": 13.5
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 98.3,
+            "Feb": 97.9,
+            "Mar": 93.1,
+            "Apr": 91.4,
+            "May": 70.1,
+            "Jun": 44.0,
+            "Jul": 28.3,
+            "Aug": 72.5,
+            "Sep": 86.1,
+            "Oct": 120.1,
+            "Nov": 142.3,
+            "Dec": 119.8
+          },
+          "year": 1064.0
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 11.2,
+            "Feb": 11.2,
+            "Mar": 11.2,
+            "Apr": 12.0,
+            "May": 9.4,
+            "Jun": 6.4,
+            "Jul": 4.7,
+            "Aug": 5.1,
+            "Sep": 7.2,
+            "Oct": 10.8,
+            "Nov": 12.4,
+            "Dec": 12.0
+          },
+          "year": 113.6
+        },
+        "humidity_pct": {
+          "monthly": {
+            "Jan": 59.9,
+            "Feb": 58.4,
+            "Mar": 61.2,
+            "Apr": 64.2,
+            "May": 66.7,
+            "Jun": 63.8,
+            "Jul": 58.2,
+            "Aug": 59.2,
+            "Sep": 61.9,
+            "Oct": 62.2,
+            "Nov": 62.4,
+            "Dec": 60.3
+          },
+          "year": 61.5
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 130.2,
+            "Feb": 142.8,
+            "Mar": 179.8,
+            "Apr": 207.0,
+            "May": 266.6,
+            "Jun": 312.0,
+            "Jul": 347.2,
+            "Aug": 325.5,
+            "Sep": 309.0,
+            "Oct": 189.1,
+            "Nov": 135.0,
+            "Dec": 124.0
+          },
+          "year": 2668.2
+        }
+      }
+    }
+  ],
+  "errors": []
+}
