@@ -93,7 +93,7 @@ function obdelaj(px, parametri) {
   const od = Number(parametri.get("od") || leta[leta.length - 7] || leta[0]);
   const doLeta = Number(parametri.get("do") || leta[leta.length - 1]);
 
-  // Filtriranje: mesečna časovna vrsta za izbrano obdobje
+ // Filtriranje: izbrane vrednosti filtrov in obdobje
   const izbor = {};
   for (const f of filtri) izbor[f.ime] = f.izbran;
 
