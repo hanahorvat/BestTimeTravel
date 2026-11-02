@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turizem Slovenija</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #222; margin: 0; }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+    .okvir { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .filtri { display: flex; flex-wrap: wrap; gap: 12px; }
+    .filtri label { display: flex; flex-direction: column; font-size: 13px; color: #666; }
+    select { padding: 6px; font-size: 15px; min-width: 150px; }
+    .graf { height: 320px; }
+    .vrh { color: #d9534f; } .ramenska { color: #e09b1d; } .nizka { color: #4a7bd8; }
+    small { color: #777; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kdaj je najbolje potovati v Slovenijo?</h1>
+  <p>Podatki iz SURS (PC-Axis)</p>
+
+  <div class="okvir">
+    <div class="filtri" id="filtri"></div>
+    <p><small id="stanje">Nalagam podatke …</small></p>
+  </div>
+
+  <div class="okvir" id="povzetek"></div>
+
+  <div class="okvir">
+    <h3>Povprečje po mesecih</h3>
+    <div class="graf"><canvas id="grafMeseci"></canvas></div>
+  </div>
+</main>
+
+<script>
+const BARVE = { vrh: "#d9534f", ramenska: "#f0a830", nizka: "#5b8def" };
+let grafMeseci, grafVrsta;
+
+// Podatke naložimo ob vsakem odprtju strani (in ob spremembi filtra).
+async function naloziPodatke() {
+  document.getElementById("stanje").textContent = "Nalagam podatke …";
+  const odgovor = await fetch("/api/turizem" + location.search);
+  const podatki = await odgovor.json();
+  if (podatki.napaka) {
+    document.getElementById("stanje").textContent = "Napaka: " + podatki.napaka;
+    return;
+  }
+  prikaziFiltre(podatki);
+  prikaziPovzetek(podatki);
+  prikaziGrafe(podatki);
+  document.getElementById("stanje").textContent =
+    "Podatki pridobljeni " + new Date().toLocaleString("sl-SI") +
+    (podatki.brezPovezave ? " (brez interneta – shranjena kopija)" : "");
+}
+
+// Spustni seznami: en za vsako dimenzijo tabele + obdobje
+function prikaziFiltre(podatki) {
+  const filtri = document.getElementById("filtri");
+  filtri.innerHTML = "";
+  for (const f of podatki.filtri) {
+    filtri.appendChild(spustniSeznam(f.ime, f.ime, f.vrednosti.map((v, i) => [i, v]), f.izbran));
+  }
+  const leta = podatki.leta.map((l) => [l, l]);
+  filtri.appendChild(spustniSeznam("od", "Od leta", leta, podatki.od));
+  filtri.appendChild(spustniSeznam("do", "Do leta", leta, podatki.do));
+}
+
+function spustniSeznam(ime, napis, moznosti, izbrano) {
+  const label = document.createElement("label");
+  label.textContent = napis;
+  const select = document.createElement("select");
+  select.name = ime;
+  for (const [vrednost, besedilo] of moznosti) {
+    select.add(new Option(besedilo, vrednost, false, vrednost == izbrano));
+  }
+  select.onchange = () => {
+    // izbor shranimo v URL, nato ponovno naložimo podatke
+    const parametri = new URLSearchParams();
+    document.querySelectorAll("#filtri select").forEach((s) => parametri.set(s.name, s.value));
+    history.replaceState(null, "", "?" + parametri);
+    naloziPodatke();
+  };
+  label.appendChild(select);
+  return label;
+}
+
+function prikaziPovzetek(podatki) {
+  const seznam = (vrsta) => podatki.meseci.filter((_, i) => podatki.sezone[i] === vrsta).join(", ") || "–";
+  document.getElementById("povzetek").innerHTML = `
+    <p class="vrh"><b>Vrh sezone:</b> ${seznam("vrh")}</p>
+    <p class="ramenska"><b>Ramenska sezona (priporočeno):</b> ${seznam("ramenska")}</p>
+    <p class="nizka"><b>Nizka sezona:</b> ${seznam("nizka")}</p>`;
+}
+
+function prikaziGrafe(podatki) {
+  if (grafMeseci) grafMeseci.destroy();
+  if (grafVrsta) grafVrsta.destroy();
+
+  grafMeseci = new Chart(document.getElementById("grafMeseci"), {
+    type: "bar",
+    data: {
+      labels: podatki.meseci,
+      datasets: [{
+        label: `Povprečje ${podatki.od}–${podatki.do}`,
+        data: podatki.povprecja,
+        backgroundColor: podatki.sezone.map((s) => BARVE[s]),
+      }],
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } } },
+  });
+}
+
+naloziPodatke();
+</script>
+</body>
+</html>
