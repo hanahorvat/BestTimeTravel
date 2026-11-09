@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BestTimeTravel - AI iskanje</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #222; margin: 0; }
+    main { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .okvir { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px;
+               border: 1px solid #ccc; border-radius: 8px; min-height: 70px; }
+    button { font: inherit; padding: 10px 18px; border: 0; border-radius: 8px; background: #0f766e;
+             color: #fff; cursor: pointer; margin-top: 8px; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .primeri button { background: #e7f2f1; color: #0f766e; padding: 6px 10px; font-size: 14px; margin: 4px 4px 0 0; }
+    .znacka { display: inline-block; background: #e7f2f1; color: #0f766e; border-radius: 12px;
+              padding: 3px 10px; margin: 4px 4px 0 0; font-size: 14px; }
+    .ponudba { border: 1px solid #e3e3e3; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .ponudba h3 { margin: 0 0 4px; }
+    .cena { font-size: 20px; font-weight: 700; color: #0f766e; }
+    .opozorilo { color: #c0392b; }
+    .napaka { color: #c0392b; font-weight: 600; }
+    small, .siv { color: #777; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; padding: 8px; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kam in kdaj na potovanje?</h1>
+  <p class="siv">Opiši svoje želje z lastnimi besedami, AI jih pretvori v iskalne filtre.</p>
+
+  <div class="okvir">
+    <textarea id="vnos" placeholder="npr. Rad bi nekam na toplo ob morju, poleti, do 700 € in brez nevihtnega vremena."></textarea>
+    <div class="primeri" id="primeri">
+      <button>Na toplo ob morju junija, do 700 €</button>
+      <button>Najceneje kamorkoli v Sredozemlje maja</button>
+      <button>Eksotika v Aziji, vreme mi je najpomembnejše</button>
+    </div>
+    <button id="isci">Išči</button>
+  </div>
+
+  <div id="izpis"></div>
+</main>
+
+<script>
+const MESECI = ["januar", "februar", "marec", "april", "maj", "junij",
+                "julij", "avgust", "september", "oktober", "november", "december"];
+
+// Primeri: klik napolni polje za vnos
+document.querySelectorAll("#primeri button").forEach((gumb) => {
+  gumb.onclick = () => { document.getElementById("vnos").value = gumb.textContent; };
+});
+document.getElementById("isci").onclick = isci;
+
+async function isci() {
+  const vnos = document.getElementById("vnos").value;
+  const gumb = document.getElementById("isci");
+  const izpis = document.getElementById("izpis");
+
+  // Kontekst iz brskalnika: današnji datum (za izraze kot "naslednji mesec")
+  const danes = new Date().toLocaleDateString("sl-SI",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  gumb.disabled = true;
+  gumb.textContent = "AI razmišlja …";
+  izpis.innerHTML = "";
+  try {
+    const odgovor = await fetch("/api/iskanje", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vnos, danes }),
+    });
+    const podatki = await odgovor.json();
+    if (podatki.napaka) throw new Error(podatki.napaka);
+    prikazi(podatki);
+  } catch (napaka) {
+    izpis.innerHTML = `<div class="okvir napaka">Napaka: ${napaka.message}</div>`;
+  } finally {
+    gumb.disabled = false;
+    gumb.textContent = "Išči";
+  }
+}
+
+// Besedilo varno vstavimo v HTML (odgovor modela ne sme vsebovati HTML kode)
+const varno = (t) => String(t).replace(/[&<>"]/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]));
+
+// Filtre, ki jih je vrnil AI, prikažemo kot značke
+function znacke(f) {
+  const z = [];
+  if (f.meseci.length) z.push("📅 " + f.meseci.map((m) => MESECI[m - 1]).join(", "));
+  if (f.maxCena !== null) z.push("💶 do " + f.maxCena + " €");
+  if (f.minTemp !== null) z.push("🌡️ vsaj " + f.minTemp + " °C");
+  if (f.minVremeOcena !== null) z.push("☀️ ocena vremena ≥ " + f.minVremeOcena);
+  if (f.regije.length) z.push("📍 " + varno(f.regije.join(", ")));
+  if (f.brezOpozoril) z.push("⚠️ brez vremenskih opozoril");
+  if (f.maxNoci !== null) z.push("🌙 do " + f.maxNoci + " noči");
+  z.push("↕️ razvrsti po: " + f.razvrsti);
+  return z.map((t) => `<span class="znacka">${t}</span>`).join("");
+}
+
+function prikazi(podatki) {
+  const f = podatki.filtri;
+  const ponudbe = podatki.rezultati.map((p) => `
+    <div class="ponudba">
+      <h3>${p.destinacija} <small>(${p.drzava}, ${p.regija})</small></h3>
+      <div class="cena">${p.skupnaCena.toFixed(0)} €</div>
+      <div class="siv">let ${p.cenaLeta} € + hotel ${p.cenaHotela} € · ${p.noci} noči · odhod ${p.datumOdhoda}</div>
+      <div>🌡️ ${p.temp} °C · vreme ${p.vremeOcena}/100
+        ${p.opozorilo ? `<span class="opozorilo">· ⚠️ ${p.opozorilo}</span>` : ""}</div>
+    </div>`).join("");
+
+  document.getElementById("izpis").innerHTML = `
+    <div class="okvir">
+      <b>Kako je AI razumel tvoje želje:</b> ${varno(f.povzetek || "–")}
+      <div>${znacke(f)}</div>
+    </div>
+    <div class="okvir">
+      <b>Najdene ponudbe (${podatki.rezultati.length})</b>
+      ${ponudbe || '<p class="siv">Nobena ponudba ne ustreza. Poskusi z manj strogimi željami.</p>'}
+    </div>
+    <details class="okvir">
+      <summary>Prikaži prompt in odgovor modela</summary>
+      <p><b>Prompt (uporabniški del):</b></p><pre>${varno(podatki.prompt)}</pre>
+      <p><b>Odgovor modela (JSON):</b></p><pre>${varno(podatki.odgovorModela)}</pre>
+    </details>`;
+}
+</script>
+</body>
+</html>
