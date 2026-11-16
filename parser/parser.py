@@ -1,12 +1,18 @@
 import json
 import re
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
-DESTINATIONS = [ #tu potem zamenjam z eno destinacijo ki bi jo uporabnik želel
+# Zagon:
+#   python parser/parser.py                      -> vse destinacije s spodnjega seznama
+#   python parser/parser.py Tokio HND Tokyo      -> samo ena destinacija: ime, IATA, stran na en.wikipedia
+# Rezultat se doda v data/climate_data_parser.json (obstoječe destinacije ostanejo).
+
+DESTINATIONS = [
     {"name": "Bali (Denpasar)", "iata": "DPS", "wiki": "Denpasar"},
     {"name": "Lizbona", "iata": "LIS", "wiki": "Lisbon"},
     {"name": "Barcelona", "iata": "BCN", "wiki": "Barcelona"},
@@ -17,7 +23,7 @@ DESTINATIONS = [ #tu potem zamenjam z eno destinacijo ki bi jo uporabnik želel
 BASE_URL = "https://en.wikipedia.org/wiki/"
 
 HEADERS = {
-    "User-Agent": "BestTimeTravel-student-project/1.0 (hana.horvat@student.um.si)"
+    "User-Agent": "BestTimeTravel-student-project/1.0"
 }
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -39,7 +45,7 @@ OUTPUT_FILE = Path(__file__).resolve().parent.parent / "data" / "climate_data_pa
 
 
 def fetch_html(page: str) -> str:
-    response = requests.get(BASE_URL + page, headers=HEADERS, timeout=20)
+    response = requests.get(BASE_URL + page.replace(" ", "_"), headers=HEADERS, timeout=20)
     response.raise_for_status()
     return response.text
 
@@ -106,30 +112,44 @@ def scrape_destination(dest: dict) -> dict: #Prenese in razčleni podatke za eno
     return {
         "name": dest["name"],
         "iata": dest["iata"],
-        "source_url": BASE_URL + dest["wiki"],
+        "source_url": BASE_URL + dest["wiki"].replace(" ", "_"),
         "table_title": title,
         "climate": parse_climate_table(table),
     }
 
 
+def save(results, errors): # nove rezultate doda v obstoječo datoteko (ista IATA koda se zamenja)
+    data = {"destinations": []}
+    if OUTPUT_FILE.exists():
+        data = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
+    new_codes = {r["iata"] for r in results}
+    data["destinations"] = [d for d in data["destinations"] if d["iata"] not in new_codes] + results
+    data["errors"] = errors
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def main():
+    if len(sys.argv) == 4: # ena destinacija iz ukazne vrstice (tako parser kliče ai_iskanje/server.js)
+        destinations = [{"name": sys.argv[1], "iata": sys.argv[2], "wiki": sys.argv[3]}]
+    else: # vse destinacije s seznama zgoraj
+        destinations = DESTINATIONS
+
     results, errors = [], []
-    for dest in DESTINATIONS:
+    for dest in destinations:
         try:
             data = scrape_destination(dest)
             results.append(data)
             print(f"OK   {dest['name']}: {', '.join(data['climate'].keys())}")
         except Exception as exc:
-            errors.append({"name": dest["name"], "error": str(exc)})
+            errors.append({"name": dest["name"], "iata": dest["iata"], "error": str(exc)})
             print(f"NAPAKA {dest['name']}: {exc}")
-        time.sleep(1)  # vljudnost do strežnika
+        if len(destinations) > 1:
+            time.sleep(1)  # vljudnost do strežnika
 
-    output = {
-        "destinations": results,
-        "errors": errors,
-    }
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_FILE.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    save(results, errors)
+    if errors and not results:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

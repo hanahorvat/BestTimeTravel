@@ -1,30 +1,52 @@
-// Razred, v katerega serializiramo JSON odgovor modela LLM.
+// SERIALIZACIJA JSON ODGOVORA LLM  
 //
 // Model vrne v obliki:
 // {
-//   "meseci": [10],
-//   "maxCena": 900,
+//   "odhod": "LJU",
+//   "destinacije": [
+//     { "ime": "Lizbona", "iata": "LIS", "mesto": "Lisbon", "drzavaKoda": "PT", "wiki": "Lisbon" }
+//   ],
+//   "meseci": [9, 10],
+//   "noci": 7,
+//   "osebe": 2,
+//   "maxCena": 1500,
 //   "minTemp": 24,
-//   "minVremeOcena": null,
-//   "regije": ["Sredozemlje"],
-//   "brezOpozoril": true,
-//   "maxNoci": null,
-//   "razvrsti": "cena",
-//   "povzetek": "Toplo (vsaj 24 °C), oktober, Sredozemlje, do 900 €"
+//   "utezVreme": 0.6,
+//   "povzetek": "Lizbona, september ali oktober, 7 noči za 2 osebi, do 1500 €"
 // }
 //
-// Razred preveri vsako polje: če manjka ali je napačnega tipa, ga nastavi na privzeto vrednost (null = filter se ne uporabi). Tako aplikacija ne pade, tudi če model vrne nepopoln JSON.
+// Razred preveri vsako polje: če manjka ali je napačnega tipa, ga nastavi na privzeto vrednost.
+
+class Destinacija {
+  constructor(podatki) {
+    this.ime = podatki.ime; //ime v slovenščini "Lisbona"
+    this.iata = podatki.iata.toUpperCase();    // letališče ali mesto, npr. "LIS"
+    this.mesto = typeof podatki.mesto === "string" ? podatki.mesto : podatki.ime; // angleško ime (za hotele)
+    this.drzavaKoda = podatki.drzavaKoda.toUpperCase(); // ISO koda države, npr. "PT"
+    this.wiki = typeof podatki.wiki === "string" ? podatki.wiki : this.mesto; // stran na en.wikipedia
+  }
+
+  static jeVeljavna(d) {
+    return d && typeof d.ime === "string"
+      && typeof d.iata === "string" && /^[A-Za-z]{3}$/.test(d.iata)
+      && typeof d.drzavaKoda === "string" && /^[A-Za-z]{2}$/.test(d.drzavaKoda);
+  }
+}
 
 class IskalniFiltri {
   constructor(podatki) {
-    this.meseci = IskalniFiltri.seznamStevil(podatki.meseci, 1, 12); // 1 = januar
-    this.maxCena = IskalniFiltri.steviloAliNull(podatki.maxCena);     // let + hotel v EUR
-    this.minTemp = IskalniFiltri.steviloAliNull(podatki.minTemp);     // °C
-    this.minVremeOcena = IskalniFiltri.steviloAliNull(podatki.minVremeOcena); // 0-100
-    this.regije = Array.isArray(podatki.regije) ? podatki.regije.filter((r) => typeof r === "string") : [];
-    this.brezOpozoril = podatki.brezOpozoril === true;               // brez neviht, monsuna ...
-    this.maxNoci = IskalniFiltri.steviloAliNull(podatki.maxNoci);
-    this.razvrsti = podatki.razvrsti === "vreme" ? "vreme" : "cena";
+    this.odhod = typeof podatki.odhod === "string" && /^[A-Za-z]{3}$/.test(podatki.odhod)
+      ? podatki.odhod.toUpperCase() : "LJU"; // odhodno letališče
+    this.destinacije = Array.isArray(podatki.destinacije)
+      ? podatki.destinacije.filter(Destinacija.jeVeljavna).slice(0, 3).map((d) => new Destinacija(d))
+      : [];
+    this.meseci = IskalniFiltri.seznamStevil(podatki.meseci, 1, 12); // [] = vsi meseci
+    this.noci = IskalniFiltri.celoStevilo(podatki.noci, 1, 30, 7);
+    this.osebe = IskalniFiltri.celoStevilo(podatki.osebe, 1, 9, 1);
+    this.maxCena = IskalniFiltri.steviloAliNull(podatki.maxCena);    // skupaj za vse osebe, v EUR
+    this.minTemp = IskalniFiltri.steviloAliNull(podatki.minTemp);    // °C
+    const utez = IskalniFiltri.steviloAliNull(podatki.utezVreme);
+    this.utezVreme = utez !== null && utez >= 0 && utez <= 1 ? utez : 0.5; // 1 = samo vreme, 0 = samo cena
     this.povzetek = typeof podatki.povzetek === "string" ? podatki.povzetek : "";
   }
 
@@ -40,22 +62,20 @@ class IskalniFiltri {
     return new IskalniFiltri(podatki);
   }
 
-  // pogleda če ponudba ustreza vsem filtrom
-  ustreza(ponudba) {
-    const mesec = Number(ponudba.datumOdhoda.slice(5, 7));
-    if (this.meseci.length && !this.meseci.includes(mesec)) return false;
-    if (this.maxCena !== null && ponudba.skupnaCena > this.maxCena) return false;
-    if (this.minTemp !== null && ponudba.temp < this.minTemp) return false;
-    if (this.minVremeOcena !== null && ponudba.vremeOcena < this.minVremeOcena) return false;
-    if (this.regije.length && !this.regije.includes(ponudba.regija)) return false;
-    if (this.brezOpozoril && ponudba.opozorilo) return false;
-    if (this.maxNoci !== null && ponudba.noci > this.maxNoci) return false;
-    return true;
+  // ali vreme v mesecu ustreza željam uporabnika
+  ustrezaVremenu(vreme) {
+    if (!vreme || vreme.temp === null) return this.minTemp === null;
+    if (this.minTemp !== null) return vreme.temp >= this.minTemp;
+    return vreme.vremeOcena >= 50; // brez posebnih želja izločimo le izrazito slabo vreme
   }
 
-  // pomožni funkciji samo za preverjanje tipov
+  // pomožne funkcije za preverjanje tipov
   static steviloAliNull(vrednost) {
     return typeof vrednost === "number" && Number.isFinite(vrednost) ? vrednost : null;
+  }
+
+  static celoStevilo(vrednost, min, max, privzeto) {
+    return Number.isInteger(vrednost) && vrednost >= min && vrednost <= max ? vrednost : privzeto;
   }
 
   static seznamStevil(vrednost, min, max) {
