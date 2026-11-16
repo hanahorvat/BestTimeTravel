@@ -30,6 +30,16 @@
     .graf { height: 260px; margin-top: 12px; }
     tr.najboljsi td { background: #f0faf8; font-weight: 600; }
     pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; padding: 8px; border-radius: 6px; font-size: 13px; }
+    tr.mesec { cursor: pointer; }
+    tr.mesec:hover td { background: #fafafa; }
+    .status { color: #0f766e; font-size: 14px; margin-top: 6px; }
+    .vrstica { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .vrstica label { display: flex; flex-direction: column; font-size: 13px; color: #666; }
+    .vrstica select, .vrstica input { font: inherit; font-size: 15px; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
+    .vrstica input { width: 80px; }
+    .vrstica button { margin-top: 0; }
+    .napredek { font-size: 14px; margin: 2px 0; }
+    .gumb-sekundarni { background: #e7f2f1; color: #0f766e; padding: 6px 12px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -153,6 +163,17 @@ c-4 78 -12 135 -23 164 -9 24 -17 54 -17 67 l0 24 -316 0 -317 0 7 -46z"/>
   </div>
 
   <div id="izpis"></div>
+
+  <div class="okvir">
+    <h2>Vreme po destinacijah <small>(gRPC storitev v Pythonu)</small></h2>
+    <div class="vrstica">
+      <label>Destinacija <select id="izbiraDest"><option value="">nalagam …</option></select></label>
+      <label>Vsaj °C <input id="minTemp" type="number" placeholder="npr. 24"></label>
+      <button class="gumb-sekundarni" id="osvezi">Osveži z Wikipedije</button>
+    </div>
+    <div id="vremeIzpis"></div>
+    <div id="osveziIzpis"></div>
+  </div>
 </main>
 
 <script>
@@ -212,75 +233,186 @@ function znacke(f) {
 }
 
 const evri = (n) => (n === null || n === undefined ? "–" : Math.round(n) + " €");
+const imeMeseca = (kljuc) => MESECI[Number(kljuc.slice(5)) - 1] + " " + kljuc.slice(0, 4);
+const LETALISCA = ["LJU", "ZAG", "VIE", "VCE", "TRS"];
 
-function prikazi(podatki) {
-  const f = podatki.filtri;
-  document.getElementById("izpis").innerHTML = `
-    <div class="okvir">
-      <b>Tvoje želje:</b> ${varno(f.povzetek || "-")}
-      <div>${znacke(f)}</div>
-    </div>
-    ${podatki.rezultati.map((r, i) => karticaDestinacije(r, f, i)).join("")}
-   `;
-  podatki.rezultati.forEach((r, i) => narisiGraf(r, f, i));
+let filtri = null;       // filtri zadnjega iskanja (iz razreda IskalniFiltri na strežniku)
+let analize = [];        // stanje za vsako destinacijo: { vrstice: Map(kljuc -> vrstica), priporocilo, graf, tok }
+
+// 12 mesecev od tega meseca naprej (kot v analiza.js)
+function naslednjihDvanajst() {
+  const d = new Date();
+  return Array.from({ length: 12 }, (_, i) => {
+    const x = new Date(d.getFullYear(), d.getMonth() + i, 1);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`;
+  }).filter((k) => !filtri.meseci.length || filtri.meseci.includes(Number(k.slice(5))));
 }
 
-function karticaDestinacije(r, f, i) {
-  const d = r.destinacija;
-  const naj = r.vrstice.find((v) => r.priporocilo && v.kljuc === r.priporocilo.kljuc);
+// 1. rezultat iskanja: filtri iz AI + vreme (gRPC PridobiVreme) -> izrišemo kartice
+function prikazi(podatki) {
+  analize.forEach((a) => a.tok && a.tok.close());
+  filtri = podatki.filtri;
 
-  //tu spodaj spremeni pol iz emojijev na one googlove simbole al pa nekaj
-  const priporocilo = naj ? `
-    <div class="priporocilo"> 
-      <b>Priporočen čas: ${naj.mesec} ${naj.kljuc.slice(0, 4)}</b>
-      ${naj.nadProracunom ? '<span class="opozorilo">· nad proračunom</span>' : ""}<br>
-      ✈️ let ${naj.let.ocena ? "≈ " : ""}${evri(naj.let.cena * f.osebe)} (${naj.let.odhod || "?"} – ${naj.let.povratek || "?"}, prestopi: ${naj.let.prestopi ?? "?"}) 
-      ${naj.let.povezava ? `· <a href="${varno(naj.let.povezava)}" target="_blank">rezerviraj let</a>` : ""}<br>
-      🏨 ${naj.hotel ? `${varno(naj.hotel.ime)}${naj.hotel.zvezdice ? " " + "★".repeat(naj.hotel.zvezdice) : ""}: ${evri(naj.hotel.cena)}` : "cena hotela ni na voljo"}<br>
-      🌡️ ${naj.temp ?? "–"} °C · vreme ${naj.vremeOcena ?? "–"}/100<br>
-      <span class="cena">Skupaj ${evri(naj.skupaj)}</span>
-      ${r.priporocilo.prihranekPriLetu > 0 ? `<div>Prihranek pri letu v primerjavi z najdražjim mesecem: <b>${evri(r.priporocilo.prihranekPriLetu)}</b></div>` : ""}
-    </div>` : '<p class="siv">Ni dovolj podatkov za priporočilo.</p>';
+  analize = filtri.destinacije.map((d, i) => {
+    const vrstice = new Map();
+    for (const kljuc of naslednjihDvanajst()) {
+      vrstice.set(kljuc, { kljuc, vreme: podatki.vreme[i][Number(kljuc.slice(5)) - 1], let: null, hotel: null, skupaj: 0, tocke: 0 });
+    }
+    return { destinacija: d, vrstice, priporocilo: null, opozorila: [], graf: null, tok: null };
+  });
 
-  const vrstice = r.vrstice.map((v) => `
-    <tr class="${naj && v.kljuc === naj.kljuc ? "najboljsi" : ""}">
-      <td>${v.mesec} ${v.kljuc.slice(0, 4)}</td>
-      <td>${v.temp ?? "–"} °C</td>
-      <td>${v.dezevniDnevi ?? "–"}</td>
-      <td>${v.vremeOcena ?? "–"}</td>
-      <td>${v.let ? (v.let.ocena ? "≈ " : "") + evri(v.let.cena * f.osebe) : "–"}</td>
-      <td>${v.hotel ? evri(v.hotel.cena) : ""}</td>
-      <td>${v.skupaj !== null ? evri(v.skupaj) : ""}</td>
-      <td>${v.tocke ?? ""}</td>
-    </tr>`).join("");
-
-  return `
+  document.getElementById("izpis").innerHTML = `
     <div class="okvir">
-      <h2>${varno(d.ime)} <small>(${varno(d.iata)}, ${varno(d.drzavaKoda)})</small></h2>
-      ${r.opozorila.map((o) => `<div class="opozorilo">⚠️ ${varno(o)}</div>`).join("")}
-      ${priporocilo}
-      <div class="graf"><canvas id="graf${i}"></canvas></div>
-      <div class="tabela"><table>
-        <tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Vreme</th><th>Let</th><th>Hotel</th><th>Skupaj</th><th>Točke</th></tr>
-        ${vrstice}
-      </table></div>
-      <small>Vreme: Wikipedia (parser.py) · Leti: Travelpayouts (shranjene cene; ≈ = ocena iz enosmerne cene × 2) · Hoteli: LiteAPI</small>
+      <b>Tvoje želje:</b> ${varno(filtri.povzetek || "-")}
+      <div>${znacke(filtri)}</div>
+    </div>
+    ${analize.map((a, i) => `
+      <div class="okvir">
+        <h2>${varno(a.destinacija.ime)} <small>(${varno(a.destinacija.iata)}, ${varno(a.destinacija.drzavaKoda)})</small></h2>
+        <div id="status${i}" class="status">⏳ Pridobivam lete in hotele …</div>
+        <div id="opozorila${i}"></div>
+        <div id="priporocilo${i}"></div>
+        <div class="graf"><canvas id="graf${i}"></canvas></div>
+        <div class="tabela"><table>
+          <thead><tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Vreme</th><th>Let</th><th>Hotel</th><th>Skupaj</th><th>Točke</th></tr></thead>
+          <tbody id="tabela${i}"></tbody>
+        </table></div>
+        <small>Klikni mesec za ceno hotela v tem mesecu.</small>
+        <div><button class="gumb-sekundarni" onclick="primerjajLetalisca(${i})">Primerjaj odhodna letališča</button></div>
+        <div id="letalisca${i}"></div>
+        <small>Vreme: Wikipedia (parser.py) · Leti: Travelpayouts (shranjene cene; ≈ = ocena iz enosmerne cene × 2) · Hoteli: LiteAPI</small>
+      </div>`).join("")}`;
+
+  analize.forEach((a, i) => { narisiTabelo(i); narisiGraf(i); zacniAnalizo(i); });
+}
+
+// 2. gRPC tok AnalizirajDestinacijo prek Server-Sent Events: vsako sporočilo takoj prikažemo
+function zacniAnalizo(i) {
+  const a = analize[i];
+  const url = `/api/analiza?i=${i}&filtri=${encodeURIComponent(JSON.stringify(filtri))}`;
+  a.tok = new EventSource(url);
+
+  a.tok.onmessage = (dogodek) => {
+    const s = JSON.parse(dogodek.data);
+    if (s.vrsta === "mesec") {
+      a.vrstice.set(s.kljuc, { ...a.vrstice.get(s.kljuc), ...s });
+      narisiTabelo(i);
+      narisiGraf(i);
+    } else if (s.vrsta === "opozorilo") {
+      a.opozorila.push(s.sporocilo);
+      document.getElementById("opozorila" + i).innerHTML =
+        a.opozorila.map((o) => `<div class="opozorilo">⚠️ ${varno(o)}</div>`).join("");
+    } else if (s.vrsta === "priporocilo") {
+      a.priporocilo = s;
+      narisiPriporocilo(i);
+      narisiTabelo(i);
+      narisiGraf(i);
+    }
+  };
+  a.tok.addEventListener("konec", () => {
+    a.tok.close();
+    document.getElementById("status" + i).textContent = a.priporocilo ? "✅ Analiza končana" : "Analiza končana brez priporočila";
+  });
+  a.tok.addEventListener("napaka", (dogodek) => {
+    a.tok.close();
+    document.getElementById("status" + i).innerHTML = `<span class="napaka">Napaka: ${varno(JSON.parse(dogodek.data).napaka)}</span>`;
+  });
+  a.tok.onerror = () => a.tok.close(); // brez samodejnega ponovnega povezovanja
+}
+
+function narisiTabelo(i) {
+  const a = analize[i];
+  document.getElementById("tabela" + i).innerHTML = [...a.vrstice.values()].map((v) => `
+    <tr class="mesec ${a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "najboljsi" : ""}" onclick="izberiMesec(${i}, '${v.kljuc}')">
+      <td>${imeMeseca(v.kljuc)}</td>
+      <td>${v.vreme.imaPodatek ? v.vreme.temp + " °C" : "–"}</td>
+      <td>${v.vreme.imaPodatek ? v.vreme.dezevniDnevi : "–"}</td>
+      <td>${v.vreme.imaPodatek ? v.vreme.vremeOcena : "–"}</td>
+      <td>${v.let ? (v.let.ocena ? "≈ " : "") + evri(v.let.cena * filtri.osebe) : "–"}</td>
+      <td>${v.hotel === "nalagam" ? "⏳" : v.hotel ? (v.hotel.najden ? evri(v.hotel.cena) : "ni ponudbe") : ""}</td>
+      <td>${v.skupaj ? evri(v.skupaj) : ""}</td>
+      <td>${v.tocke || ""}</td>
+    </tr>`).join("");
+}
+
+function narisiPriporocilo(i) {
+  const a = analize[i];
+  const v = a.vrstice.get(a.priporocilo.kljuc);
+  document.getElementById("priporocilo" + i).innerHTML = `
+    <div class="priporocilo">
+      <b>Priporočen čas: ${imeMeseca(v.kljuc)}</b>
+      ${v.nadProracunom ? '<span class="opozorilo">· nad proračunom</span>' : ""}<br>
+      ✈️ let ${v.let.ocena ? "≈ " : ""}${evri(v.let.cena * filtri.osebe)} (${v.let.odhod || "?"} – ${v.let.povratek || "?"}, prestopi: ${v.let.prestopi})
+      ${v.let.povezava ? `· <a href="${varno(v.let.povezava)}" target="_blank">rezerviraj let</a>` : ""}<br>
+      🏨 ${v.hotel && v.hotel.najden ? `${varno(v.hotel.ime)}${v.hotel.zvezdice ? " " + "★".repeat(v.hotel.zvezdice) : ""}: ${evri(v.hotel.cena)}` : "cena hotela ni na voljo"}<br>
+      🌡️ ${v.vreme.imaPodatek ? v.vreme.temp + " °C · vreme " + v.vreme.vremeOcena + "/100" : "ni podatka o vremenu"}<br>
+      <span class="cena">Skupaj ${evri(v.skupaj)}</span>
+      ${a.priporocilo.prihranek > 0 ? `<div>Prihranek pri letu v primerjavi z najdražjim mesecem: <b>${evri(a.priporocilo.prihranek)}</b></div>` : ""}
     </div>`;
 }
 
-// graf: stolpci = cena, črta = vreme
-function narisiGraf(r, f, i) {
+// 3. klik na mesec -> gRPC PridobiHotel za ta mesec
+async function izberiMesec(i, kljuc) {
+  const a = analize[i];
+  const v = a.vrstice.get(kljuc);
+  if (v.hotel && v.hotel !== "nalagam") return; // hotel je že znan
+  const prihod = v.let && v.let.odhod ? v.let.odhod : `${kljuc}-15`;
+  const odhod = v.let && v.let.povratek ? v.let.povratek : dodajDni(prihod, filtri.noci);
+  v.hotel = "nalagam";
+  narisiTabelo(i);
+  const p = new URLSearchParams({ mesto: a.destinacija.mesto, drzavaKoda: a.destinacija.drzavaKoda, prihod, odhod, osebe: filtri.osebe });
+  const odgovor = await (await fetch("/api/hotel?" + p)).json();
+  v.hotel = odgovor.napaka ? null : odgovor;
+  if (odgovor.napaka) document.getElementById("status" + i).innerHTML = `<span class="napaka">Hotel: ${varno(odgovor.napaka)}</span>`;
+  if (v.let && v.hotel && v.hotel.najden) v.skupaj = v.let.cena * filtri.osebe + v.hotel.cena;
+  narisiTabelo(i);
+}
+
+function dodajDni(datum, dni) {
+  const d = new Date(datum + "T12:00:00");
+  d.setDate(d.getDate() + dni);
+  return d.toISOString().slice(0, 10);
+}
+
+// 4. gumb -> gRPC PridobiLete za več odhodnih letališč hkrati
+async function primerjajLetalisca(i) {
+  const a = analize[i];
+  const izpis = document.getElementById("letalisca" + i);
+  izpis.innerHTML = '<div class="status">⏳ Primerjam letališča …</div>';
+  const kljuci = [...a.vrstice.keys()];
+  const vrstice = await Promise.all(LETALISCA.map(async (odhod) => {
+    const p = new URLSearchParams({ odhod, cilj: a.destinacija.iata, noci: filtri.noci });
+    const odgovor = await (await fetch("/api/leti?" + p)).json();
+    if (odgovor.napaka) return `<tr><td>${odhod}</td><td colspan="2" class="opozorilo">${varno(odgovor.napaka)}</td></tr>`;
+    const leti = odgovor.leti.filter((l) => kljuci.includes(l.kljuc));
+    if (!leti.length) return `<tr><td>${odhod}</td><td colspan="2" class="siv">ni shranjenih cen za izbrane mesece</td></tr>`;
+    const naj = leti.reduce((x, y) => (y.cena < x.cena ? y : x));
+    return `<tr><td>${odhod}</td><td>${naj.ocena ? "≈ " : ""}${evri(naj.cena * filtri.osebe)}</td><td>${imeMeseca(naj.kljuc)}</td></tr>`;
+  }));
+  izpis.innerHTML = `<table><tr><th>Odhod</th><th>Najcenejši let</th><th>Mesec</th></tr>${vrstice.join("")}</table>`;
+}
+
+// Graf: stolpci = cena leta, črta = ocena vremena (dve osi); posodobi se ob vsakem sporočilu
+function narisiGraf(i) {
   if (typeof Chart === "undefined") return;
-  new Chart(document.getElementById("graf" + i), {
-    data: {
-      labels: r.vrstice.map((v) => v.mesec.slice(0, 3)),
-      datasets: [
-        { type: "bar", label: "Cena leta (€)", data: r.vrstice.map((v) => (v.let ? v.let.cena * f.osebe : null)),
-          backgroundColor: r.vrstice.map((v) => (r.priporocilo && v.kljuc === r.priporocilo.kljuc ? "#0f766e" : "#9fd3cc")), yAxisID: "cena" },
-        { type: "line", label: "Vreme (0-100)", data: r.vrstice.map((v) => v.vremeOcena),
-          borderColor: "#f0a830", backgroundColor: "#f0a830", yAxisID: "vreme", tension: 0.3 },
-      ],
-    },
+  const a = analize[i];
+  const vrstice = [...a.vrstice.values()];
+  const podatki = {
+    labels: vrstice.map((v) => imeMeseca(v.kljuc).slice(0, 3)),
+    datasets: [
+      { type: "bar", label: "Cena leta (€)", data: vrstice.map((v) => (v.let ? v.let.cena * filtri.osebe : null)),
+        backgroundColor: vrstice.map((v) => (a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "#0f766e" : "#9fd3cc")), yAxisID: "cena" },
+      { type: "line", label: "Vreme (0–100)", data: vrstice.map((v) => (v.vreme.imaPodatek ? v.vreme.vremeOcena : null)),
+        borderColor: "#f0a830", backgroundColor: "#f0a830", yAxisID: "vreme", tension: 0.3 },
+    ],
+  };
+  if (a.graf) {
+    a.graf.data = podatki;
+    a.graf.update();
+    return;
+  }
+  a.graf = new Chart(document.getElementById("graf" + i), {
+    data: podatki,
     options: {
       maintainAspectRatio: false,
       scales: {
@@ -290,6 +422,86 @@ function narisiGraf(r, f, i) {
     },
   });
 }
+
+// ------------------------------------------------------------------ vremenska storitev (gRPC, Python)
+
+let znaneDestinacije = [];
+
+// SeznamDestinacij: ob nalaganju strani napolnimo spustni seznam
+async function naloziDestinacije() {
+  const izbira = document.getElementById("izbiraDest");
+  try {
+    const odgovor = await (await fetch("/api/destinacije")).json();
+    if (odgovor.napaka) throw new Error(odgovor.napaka);
+    const prej = izbira.value; // ohranimo izbiro po osvežitvi
+    znaneDestinacije = odgovor.destinacije;
+    izbira.innerHTML = '<option value="">izberi …</option>' +
+      znaneDestinacije.map((d, i) => `<option value="${i}">${varno(d.ime)} (${varno(d.iata)})</option>`).join("");
+    izbira.value = prej;
+  } catch (napaka) {
+    izbira.innerHTML = '<option value="">ni povezave</option>';
+    document.getElementById("vremeIzpis").innerHTML = `<p class="napaka">${varno(napaka.message)}</p>`;
+  }
+}
+
+// PridobiVreme + NajboljsiMeseci: ob izbiri destinacije (ali spremembi temperature)
+async function prikaziVreme() {
+  const i = document.getElementById("izbiraDest").value;
+  const izpis = document.getElementById("vremeIzpis");
+  if (i === "") { izpis.innerHTML = ""; return; }
+  const d = znaneDestinacije[i];
+  const minTemp = document.getElementById("minTemp").value;
+  const wiki = decodeURIComponent(d.vir.split("/").pop()).replace(/_/g, " ");
+  izpis.innerHTML = '<div class="status">⏳ Sprašujem vremensko storitev …</div>';
+
+  const p = new URLSearchParams({ ime: d.ime, iata: d.iata, wiki, ...(minTemp ? { minTemp } : {}) });
+  const odgovor = await (await fetch("/api/vreme?" + p)).json();
+  if (odgovor.napaka || !odgovor.najdeno) {
+    izpis.innerHTML = `<p class="napaka">${varno(odgovor.napaka || odgovor.sporocilo)}</p>`;
+    return;
+  }
+  const najboljsi = odgovor.najboljsi.map((m) => `${MESECI[m.mesec - 1]} (${m.temp} °C, ${m.vremeOcena}/100)`).join(", ");
+  izpis.innerHTML = `
+    <p><b>Najlepši meseci${minTemp ? ` (vsaj ${varno(minTemp)} °C)` : ""}:</b> ${najboljsi || "noben mesec ne ustreza"}</p>
+    <div class="tabela"><table>
+      <tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Sončne ure</th><th>Vreme</th></tr>
+      ${odgovor.meseci.map((m) => `<tr>
+        <td>${MESECI[m.mesec - 1]}</td>
+        <td>${m.imaPodatek ? m.temp + " °C" : "–"}</td>
+        <td>${m.imaPodatek ? m.dezevniDnevi : "–"}</td>
+        <td>${m.imaPodatek && m.soncneUre ? m.soncneUre : "–"}</td>
+        <td>${m.imaPodatek ? m.vremeOcena : "–"}</td></tr>`).join("")}
+    </table></div>
+    <small>Vir: <a href="${varno(odgovor.vir)}" target="_blank">Wikipedia</a> · ${varno(odgovor.sporocilo)}</small>`;
+}
+
+// OsveziDestinacije (gRPC tok): napredek za vsako destinacijo prikažemo sproti
+function osveziDestinacije() {
+  const gumb = document.getElementById("osvezi");
+  const izpis = document.getElementById("osveziIzpis");
+  gumb.disabled = true;
+  izpis.innerHTML = '<div class="status" id="osveziStatus">⏳ Parser bere Wikipedijo …</div>';
+  const tok = new EventSource("/api/osvezi");
+
+  tok.onmessage = (dogodek) => {
+    const n = JSON.parse(dogodek.data);
+    document.getElementById("osveziStatus").textContent = ` ${n.zaporednaSt} / ${n.skupaj}`;
+    
+  };
+  const konec = (besedilo) => {
+    tok.close();
+    gumb.disabled = false;
+    document.getElementById("osveziStatus").innerHTML = besedilo;
+    naloziDestinacije();
+  };
+  tok.addEventListener("napaka", (d) => konec(`<span class="napaka">${varno(JSON.parse(d.data).napaka)}</span>`));
+  tok.onerror = () => konec('<span class="napaka">Povezava prekinjena</span>');
+}
+
+document.getElementById("izbiraDest").onchange = prikaziVreme;
+document.getElementById("minTemp").onchange = prikaziVreme;
+document.getElementById("osvezi").onclick = osveziDestinacije;
+naloziDestinacije();
 </script>
 </body>
 </html>

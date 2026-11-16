@@ -1,0 +1,24 @@
+{
+  "name": "besttimetravel",
+  "version": "1.0.0",
+  "description": "Best Time Travel, popotnikom identificira optimalno časovno okno za potovanje na izbrano destinacijo. Sistem združuje analizo vremenskih pogojev in celotnih stroškov (let + namestitev) ter poišče t.i. ramensko sezono (*shoulder season*), ko je vreme še odlično, cene pa so občutno nižje kot v vrhuncu sezone.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hanahorvat/BestTimeTravel.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/hanahorvat/BestTimeTravel/issues"
+  },
+  "homepage": "https://github.com/hanahorvat/BestTimeTravel#readme",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1"
+  }
+}

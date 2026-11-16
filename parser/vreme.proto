@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package vreme;
+
+message Destinacija {
+  string ime = 1;
+  string iata = 2;
+  string wiki = 3;
+}
+
+message MesecVreme {
+  int32 mesec = 1; 
+  bool imaPodatek = 2;  
+  double temp = 3;    
+  double dezevniDnevi = 4;
+  double soncneUre = 5;
+  int32 vremeOcena = 6;
+}
+
+
+message VremeZahtevek {
+  Destinacija destinacija = 1;
+}
+
+message VremeOdgovor {
+  bool najdeno = 1;     
+  string sporocilo = 2;    
+  string vir = 3;          
+  repeated MesecVreme meseci = 4;  
+}
+
+message Prazno {}
+
+message ZnanaDestinacija {
+  string ime = 1;
+  string iata = 2;
+  string vir = 3;
+}
+
+message SeznamOdgovor {
+  repeated ZnanaDestinacija destinacije = 1;
+}
+
+message NajboljsiZahtevek {
+  Destinacija destinacija = 1;
+  double minTemp = 2;
+  bool imaMinTemp = 3;
+  int32 stevilo = 4;  
+}
+
+message NajboljsiOdgovor {
+  repeated MesecVreme meseci = 1; 
+}
+
+message OsveziZahtevek {
+  repeated Destinacija destinacije = 1; 
+}
+
+// napredek osveževanja ki se stranki pošlje takoj
+message Napredek {
+  int32 zaporednaSt = 1; 
+  int32 skupaj = 2;
+  string ime = 3;
+  string iata = 4;
+  bool uspeh = 5;
+  string sporocilo = 6; 
+}
+
+
+service VremenskaStoritev {
+  rpc PridobiVreme (VremeZahtevek) returns (VremeOdgovor);
+  rpc SeznamDestinacij (Prazno) returns (SeznamOdgovor);
+  rpc NajboljsiMeseci (NajboljsiZahtevek) returns (NajboljsiOdgovor);
+  rpc OsveziDestinacije (OsveziZahtevek) returns (stream Napredek);
+}
