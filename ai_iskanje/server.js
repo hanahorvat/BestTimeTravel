@@ -4,6 +4,7 @@ const path = require("path");
 const IskalniFiltri = require("./iskalniFiltri");
 const vreme = require("./vreme"); // gRPC odjemalec (Python)
 const { analiziraj, vremeZaDestinacijo, letiZaRelacijo, najcenejsiHotel } = require("./analiza");
+const cev = require("./cev"); // poimenovana cev do statističnega procesa
 
 const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
@@ -99,6 +100,20 @@ async function isci(vnosUporabnika, danes) {
   const filtri = IskalniFiltri.izOdgovora(besedilo);   // JSON -> objekt razreda
   if (!filtri.destinacije.length) throw new Error("AI ni določil nobene destinacije. Poskusi bolj natančno.");
 
+  // zapis iskanja -> statistični proces (poimenovana cev); če ne teče, počaka v čakalni vrsti
+  cev.zapisi("iskanje", {
+    cas: new Date().toISOString(),
+    povzetek: filtri.povzetek,
+    odhod: filtri.odhod,
+    destinacije: filtri.destinacije.map((d) => ({ ime: d.ime, iata: d.iata, drzavaKoda: d.drzavaKoda })),
+    meseci: filtri.meseci,
+    noci: filtri.noci,
+    osebe: filtri.osebe,
+    maxCena: filtri.maxCena,
+    minTemp: filtri.minTemp,
+    utezVreme: filtri.utezVreme,
+  });
+
   // vreme za vse destinacije prek gRPC (Python, parser.py)
   const vremeDestinacij = await Promise.all(filtri.destinacije.map((d) => vremeZaDestinacijo(d)));
   return { prompt: sporocila[1].content, odgovorModela: besedilo, filtri, vreme: vremeDestinacij };
@@ -140,15 +155,40 @@ async function posredujAnalizo(zahtevek, odgovor) {
   const tok = zacniTok(odgovor);
   let prekinjeno = false;
   odgovor.on("close", () => { prekinjeno = true; });
+  const vrstice = new Map(); // zadnji podatki za vsak mesec (za zapis priporočila)
   try {
     for await (const sporocilo of analiziraj(zahtevek)) {
       if (prekinjeno) return;
       tok.poslji(sporocilo);
+      if (sporocilo.vrsta === "mesec") vrstice.set(sporocilo.kljuc, sporocilo);
+      if (sporocilo.vrsta === "priporocilo") zapisiPriporocilo(zahtevek, vrstice.get(sporocilo.kljuc), sporocilo);
     }
     tok.koncaj();
   } catch (napaka) {
     tok.napaka(napaka.message);
   }
+}
+
+// zapis priporočila -> statistični proces (poimenovana cev)
+function zapisiPriporocilo(zahtevek, mesec, priporocilo) {
+  if (!mesec) return;
+  cev.zapisi("priporocilo", {
+    cas: new Date().toISOString(),
+    ime: zahtevek.destinacija.ime,
+    iata: zahtevek.destinacija.iata,
+    odhod: zahtevek.odhod,
+    kljuc: mesec.kljuc,                       // npr. "2027-03"
+    mesec: Number(mesec.kljuc.slice(5)),
+    osebe: zahtevek.osebe,
+    noci: zahtevek.noci,
+    cenaLeta: mesec.let ? mesec.let.cena * zahtevek.osebe : null,
+    cenaHotela: mesec.hotel ? mesec.hotel.cena : null,
+    skupaj: mesec.skupaj,
+    prihranek: priporocilo.prihranek,
+    temp: mesec.vreme.imaPodatek ? mesec.vreme.temp : null,
+    vremeOcena: mesec.vreme.imaPodatek ? mesec.vreme.vremeOcena : null,
+    tocke: mesec.tocke,
+  });
 }
 
 // gRPC tok OsveziDestinacije (Python) -> brskalnik
@@ -222,6 +262,16 @@ const streznik = http.createServer(async (zahteva, odgovor) => {
 
     } else if (url.pathname === "/api/osvezi") {
       posredujOsvezevanje(odgovor);
+
+    //------------------------------ statistika (poimenovana cev)
+    } else if (url.pathname === "/api/statistika") {
+      try {
+        const statistika = await cev.vprasaj("statistika");
+        posljiJson(odgovor, 200, { naVoljo: true, ...statistika, ...cev.stanje() });
+      } catch (napaka) {
+        // proces ne teče: stran dobi običajen odgovor, ne napake
+        posljiJson(odgovor, 200, { naVoljo: false, sporocilo: napaka.message, ...cev.stanje() });
+      }
 
     } else {
       odgovor.writeHead(404);

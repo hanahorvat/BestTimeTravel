@@ -39,6 +39,15 @@
     .vrstica input { width: 80px; }
     .vrstica button { margin-top: 0; }
     .napredek { font-size: 14px; margin: 2px 0; }
+    .stat-ploscice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+    .stat-ploscica { background: #f5f8f8; border-radius: 8px; padding: 10px; }
+    .stat-ploscica b { display: block; font-size: 22px; color: #0f766e; }
+    .stat-ploscica span { font-size: 13px; color: #666; }
+    .stat-stolpci { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .stat-vrstica { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+    .stat-vrstica .trak { height: 10px; background: #9fd3cc; border-radius: 5px; }
+    .stat-vrstica .ime { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat-cev { font-size: 13px; color: #666; }
     .gumb-sekundarni { background: #e7f2f1; color: #0f766e; padding: 6px 12px; font-size: 14px; }
   </style>
 </head>
@@ -173,6 +182,11 @@ c-4 78 -12 135 -23 164 -9 24 -17 54 -17 67 l0 24 -316 0 -317 0 7 -46z"/>
     </div>
     <div id="vremeIzpis"></div>
     <div id="osveziIzpis"></div>
+  </div>
+
+  <div class="okvir">
+    <h2>Kaj iščejo drugi popotniki <small>(statistični proces prek poimenovane cevi)</small></h2>
+    <div id="statistika"><div class="status">⏳ Nalagam statistiko …</div></div>
   </div>
 </main>
 
@@ -312,6 +326,7 @@ function zacniAnalizo(i) {
   a.tok.addEventListener("konec", () => {
     a.tok.close();
     document.getElementById("status" + i).textContent = a.priporocilo ? "✅ Analiza končana" : "Analiza končana brez priporočila";
+    naloziStatistiko(); // novo priporočilo je že v statistiki
   });
   a.tok.addEventListener("napaka", (dogodek) => {
     a.tok.close();
@@ -502,6 +517,78 @@ document.getElementById("izbiraDest").onchange = prikaziVreme;
 document.getElementById("minTemp").onchange = prikaziVreme;
 document.getElementById("osvezi").onclick = osveziDestinacije;
 naloziDestinacije();
+
+// ------------------------------------------------------------------ statistika (poimenovana cev)
+
+// seznam z vodoravnimi trakovi: [{ ime, stevilo }]
+function trakovi(naslov, seznam) {
+  if (!seznam.length) return `<div><b>${naslov}</b><p class="siv">še ni podatkov</p></div>`;
+  const najvec = seznam[0].stevilo;
+  return `<div><b>${naslov}</b>${seznam.map((x) => `
+    <div class="stat-vrstica">
+      <span class="ime" title="${varno(x.ime)}">${varno(x.ime)}</span>
+      <div class="trak" style="width:${Math.max(4, (100 * x.stevilo) / najvec)}%"></div>
+      <span>${x.stevilo}</span>
+    </div>`).join("")}</div>`;
+}
+
+const ploscica = (vrednost, opis) => `<div class="stat-ploscica"><b>${vrednost ?? "–"}</b><span>${opis}</span></div>`;
+
+function casPred(iso) {
+  const min = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (min < 1) return "pravkar";
+  if (min < 60) return `pred ${min} min`;
+  if (min < 1440) return `pred ${Math.round(min / 60)} h`;
+  return new Date(iso).toLocaleDateString("sl-SI");
+}
+
+async function naloziStatistiko() {
+  const izpis = document.getElementById("statistika");
+  let s;
+  try {
+    s = await (await fetch("/api/statistika")).json();
+  } catch {
+    return; // spletni strežnik ne teče: pustimo zadnji prikaz
+  }
+
+  // proces ne teče: prijazno sporočilo, ostala stran deluje naprej
+  if (!s.naVoljo) {
+    izpis.innerHTML = `<p class="siv">📭 Statistika trenutno ni na voljo (${varno(s.sporocilo)}).
+      Iskanje deluje normalno, aplikacija se samodejno poskuša znova povezati.</p>
+      ${s.vCakalniVrsti ? `<p class="stat-cev">V čakalni vrsti čaka ${s.vCakalniVrsti} zapisov, poslani bodo, ko se proces zažene.</p>` : ""}`;
+    return;
+  }
+
+  izpis.innerHTML = `
+    <div class="stat-ploscice">
+      ${ploscica(s.steviloIskanj, "iskanj")}
+      ${ploscica(s.povprecniProracun !== null ? s.povprecniProracun + " €" : null, "povprečni proračun")}
+      ${ploscica(s.povprecnaCenaPriporocila !== null ? s.povprecnaCenaPriporocila + " €" : null, "povprečna cena priporočenega termina")}
+      ${ploscica(s.povprecniPrihranek !== null ? s.povprecniPrihranek + " €" : null, "povprečni prihranek pri letu")}
+      ${ploscica(s.delezVremePomembnejse !== null ? s.delezVremePomembnejse + " %" : null, "jim je vreme pomembnejše od cene")}
+    </div>
+    <div class="stat-stolpci">
+      ${trakovi("Najbolj iskane destinacije", s.najboljIskaneDestinacije)}
+      ${trakovi("Najpogosteje priporočeni meseci", s.priporoceniMeseci)}
+      ${trakovi("Odhodna letališča", s.odhodnaLetalisca)}
+    </div>
+    ${s.priporoceniMeseciPoDestinacijah.length ? `
+      <p><b>Najboljši čas po destinacijah</b> (najpogosteje priporočen mesec)</p>
+      <div class="tabela"><table>
+        <tr><th>Destinacija</th><th>Mesec</th><th>Povprečna cena</th><th>Povprečni prihranek</th><th>Analiz</th></tr>
+        ${s.priporoceniMeseciPoDestinacijah.map((d) => `<tr>
+          <td>${varno(d.destinacija)} <small>(${varno(d.iata)})</small></td><td>${d.mesec}</td>
+          <td>${evri(d.povprecnaCena)}</td><td>${evri(d.povprecniPrihranek)}</td><td>${d.steviloAnaliz}</td></tr>`).join("")}
+      </table></div>` : ""}
+    ${s.zadnjaIskanja.length ? `
+      <p><b>Zadnja iskanja</b></p>
+      ${s.zadnjaIskanja.map((i) => `<div class="napredek">🔎 ${varno(i.odhod)} → ${varno(i.destinacije.map((d) => d.ime).join(", "))}
+        <small class="siv">· ${varno(i.povzetek || "")} · ${casPred(i.cas || i.prejeto)}</small></div>`).join("")}` : ""}
+    <p class="stat-cev">Povezano s statističnim procesom prek poimenovane cevi.</p>`;
+}
+
+naloziStatistiko();
+setInterval(naloziStatistiko, 5000); // osvežujemo, da se prikaz obnovi, ko se proces zažene
 </script>
 </body>
 </html>
