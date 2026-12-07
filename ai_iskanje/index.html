@@ -548,7 +548,7 @@ async function naloziStatistiko() {
   try {
     s = await (await fetch("/api/statistika")).json();
   } catch {
-    return; // spletni strežnik ne teče: pustimo zadnji prikaz
+    return false; // spletni strežnik ne teče: pustimo zadnji prikaz
   }
 
   // proces ne teče: prijazno sporočilo, ostala stran deluje naprej
@@ -556,7 +556,7 @@ async function naloziStatistiko() {
     izpis.innerHTML = `<p class="siv">📭 Statistika trenutno ni na voljo (${varno(s.sporocilo)}).
       Iskanje deluje normalno, aplikacija se samodejno poskuša znova povezati.</p>
       ${s.vCakalniVrsti ? `<p class="stat-cev">V čakalni vrsti čaka ${s.vCakalniVrsti} zapisov, poslani bodo, ko se proces zažene.</p>` : ""}`;
-    return;
+    return false;
   }
 
   izpis.innerHTML = `
@@ -585,10 +585,16 @@ async function naloziStatistiko() {
       ${s.zadnjaIskanja.map((i) => `<div class="napredek">🔎 ${varno(i.odhod)} → ${varno(i.destinacije.map((d) => d.ime).join(", "))}
         <small class="siv">· ${varno(i.povzetek || "")} · ${casPred(i.cas || i.prejeto)}</small></div>`).join("")}` : ""}
     <p class="stat-cev">Povezano s statističnim procesom prek poimenovane cevi.</p>`;
+  return true;
 }
 
-naloziStatistiko();
-setInterval(naloziStatistiko, 5000); // osvežujemo, da se prikaz obnovi, ko se proces zažene
+// Ko proces ni na voljo, preverjamo vsakih 5 s (da se prikaz obnovi, ko se zažene),
+// sicer na 30 s; po vsaki analizi se statistika osveži še posebej.
+async function osvezujStatistiko() {
+  const naVoljo = await naloziStatistiko();
+  setTimeout(osvezujStatistiko, naVoljo ? 30000 : 5000);
+}
+osvezujStatistiko();
 </script>
 </body>
 </html>

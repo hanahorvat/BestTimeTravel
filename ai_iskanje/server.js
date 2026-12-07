@@ -8,7 +8,10 @@ const cev = require("./cev"); // poimenovana cev do statističnega procesa
 
 const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+// Rezerva: brezplačni usmerjevalnik OpenRouter izbere drug prost brezplačni model (vedno zastonj)
+const REZERVNI_MODEL = "openrouter/free";
 const API_KLJUC = process.env.OPENROUTER_API_KEY;
+const CASOVNA_OMEJITEV_AI_MS = 45000; // največ 45 s na en klic modela
 
 function sestaviPrompt(vnosUporabnika, danes) {
   const sistemskoNavodilo = `Si pomočnik aplikacije BestTimeTravel, ki popotniku poišče najboljši čas za potovanje (lepo vreme in nizka cena).
@@ -44,21 +47,30 @@ Pravila:
 //--------------------------------------klic modela
 
 // En klic OpenRouter; vrne { ok, besedilo } ali { ok: false, napaka }
-async function klicOpenRouter(sporocila, zahtevajJson) {
-  const odgovor = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + API_KLJUC,
-      "Content-Type": "application/json",
-      "X-Title": "BestTimeTravel",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: sporocila,
-      temperature: 0.2, // manj naključni odgovori
-      ...(zahtevajJson ? { response_format: { type: "json_object" } } : {}), // da vrne json
-    }),
-  });
+async function klicOpenRouter(model, sporocila, zahtevajJson) {
+  let odgovor;
+  try {
+    odgovor = await fetch(API_URL, {
+      method: "POST",
+      signal: AbortSignal.timeout(CASOVNA_OMEJITEV_AI_MS), // ne čakamo v nedogled
+      headers: {
+        "Authorization": "Bearer " + API_KLJUC,
+        "Content-Type": "application/json",
+        "X-Title": "BestTimeTravel",
+      },
+      body: JSON.stringify({
+        model,
+        messages: sporocila,
+        temperature: 0.2, // manj naključni odgovori
+        ...(zahtevajJson ? { response_format: { type: "json_object" } } : {}), // da vrne json
+      }),
+    });
+  } catch (napaka) {
+    if (napaka.name === "TimeoutError") {
+      return { ok: false, napaka: `Model se ni odzval v ${CASOVNA_OMEJITEV_AI_MS / 1000} s (brezplačni model je verjetno preobremenjen).` };
+    }
+    return { ok: false, napaka: "OpenRouter ni dosegljiv: " + napaka.message };
+  }
   const podatki = await odgovor.json();
 
   if (!odgovor.ok || podatki.error) {
@@ -73,21 +85,24 @@ async function klicOpenRouter(sporocila, zahtevajJson) {
   return { ok: true, besedilo };
 }
 
-// Brezplačni modeli so pogosto preobremenjeni: ob napaki počakamo in poskusimo
-// še enkrat, tokrat brez response_format (nekateri ponudniki ga ne podpirajo).
+// Brezplačni modeli so pogosto preobremenjeni: če Nemotron ne odgovori (ali vrne napako),
+// poskusimo še z brezplačnim usmerjevalnikom openrouter/free, ki izbere drug prost model.
+// Drugi poskus je brez response_format, ker ga nekateri modeli ne podpirajo (JSON zahteva prompt).
 async function vprasajModel(sporocila) {
   if (!API_KLJUC) throw new Error("Manjka OPENROUTER_API_KEY v datoteki .env");
 
-  const prvi = await klicOpenRouter(sporocila, true);
+  const prvi = await klicOpenRouter(MODEL, sporocila, true);
   if (prvi.ok) return prvi.besedilo;
-  console.log("OpenRouter, 1. poskus:", prvi.napaka);
+  console.log(`OpenRouter, ${MODEL}:`, prvi.napaka);
 
-  await new Promise((r) => setTimeout(r, 2000));
-  const drugi = await klicOpenRouter(sporocila, false);
-  if (drugi.ok) return drugi.besedilo;
-  console.log("OpenRouter, 2. poskus:", drugi.napaka);
+  const drugi = await klicOpenRouter(REZERVNI_MODEL, sporocila, false);
+  if (drugi.ok) {
+    console.log(`Odgovoril rezervni model (${REZERVNI_MODEL}).`);
+    return drugi.besedilo;
+  }
+  console.log(`OpenRouter, ${REZERVNI_MODEL}:`, drugi.napaka);
 
-  throw new Error(drugi.napaka + " Poskusi znova čez nekaj minut.");
+  throw new Error(prvi.napaka + " Rezervni model: " + drugi.napaka + " Poskusi znova čez nekaj minut.");
 }
 
 
