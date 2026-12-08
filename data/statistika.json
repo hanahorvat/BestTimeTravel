@@ -1,0 +1,57 @@
+{
+  "iskanja": [
+    {
+      "cas": "2026-12-08T08:24:42.434Z",
+      "povzetek": "Iskanje najcenejših letov iz Zagreba (ZAG) na toplo morje (min. 24 °C) v spomladanskih mesecih (marec, april, maj). Predlagani so trije priljubljeni in pogosto dostopni cilji: Hurgada (Egipt), Antalja (Turčija) in Larnaka (Ciper).",
+      "odhod": "ZAG",
+      "destinacije": [
+        {
+          "ime": "Hurgada",
+          "iata": "HRG",
+          "drzavaKoda": "EG"
+        },
+        {
+          "ime": "Antalja",
+          "iata": "AYT",
+          "drzavaKoda": "TR"
+        },
+        {
+          "ime": "Larnaka",
+          "iata": "LCA",
+          "drzavaKoda": "CY"
+        }
+      ],
+      "meseci": [
+        3,
+        4,
+        5
+      ],
+      "noci": 7,
+      "osebe": 1,
+      "maxCena": null,
+      "minTemp": 24,
+      "utezVreme": 0.2,
+      "prejeto": "2026-12-08T08:24:42.434Z"
+    }
+  ],
+  "priporocila": [
+    {
+      "cas": "2026-12-08T08:24:50.757Z",
+      "ime": "Hurgada",
+      "iata": "HRG",
+      "odhod": "ZAG",
+      "kljuc": "2027-03",
+      "mesec": 3,
+      "osebe": 1,
+      "noci": 7,
+      "cenaLeta": 195,
+      "cenaHotela": 508,
+      "skupaj": 703,
+      "prihranek": 209,
+      "temp": 26.2,
+      "vremeOcena": 100,
+      "tocke": 100,
+      "prejeto": "2026-12-08T08:24:50.758Z"
+    }
+  ]
+}
