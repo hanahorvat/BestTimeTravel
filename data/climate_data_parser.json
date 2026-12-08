@@ -2073,6 +2073,133 @@
           "year": 3115.0
         }
       }
+    },
+    {
+      "name": "Pariz",
+      "iata": "CDG",
+      "source_url": "https://en.wikipedia.org/wiki/Paris",
+      "table_title": "Climate data for Paris ( Parc Montsouris ), elevation: 75 m (246 ft), 1991–2020 normals, extremes 1872–present",
+      "climate": {
+        "temp_max_c": {
+          "monthly": {
+            "Jan": 7.6,
+            "Feb": 8.8,
+            "Mar": 12.8,
+            "Apr": 16.6,
+            "May": 20.2,
+            "Jun": 23.4,
+            "Jul": 25.7,
+            "Aug": 25.6,
+            "Sep": 21.5,
+            "Oct": 16.5,
+            "Nov": 11.1,
+            "Dec": 8.0
+          },
+          "year": 16.5
+        },
+        "temp_mean_c": {
+          "monthly": {
+            "Jan": 5.4,
+            "Feb": 6.0,
+            "Mar": 9.2,
+            "Apr": 12.2,
+            "May": 15.6,
+            "Jun": 18.8,
+            "Jul": 20.9,
+            "Aug": 20.8,
+            "Sep": 17.2,
+            "Oct": 13.2,
+            "Nov": 8.7,
+            "Dec": 5.9
+          },
+          "year": 12.8
+        },
+        "temp_min_c": {
+          "monthly": {
+            "Jan": 3.2,
+            "Feb": 3.3,
+            "Mar": 5.6,
+            "Apr": 7.9,
+            "May": 11.1,
+            "Jun": 14.2,
+            "Jul": 16.2,
+            "Aug": 16.0,
+            "Sep": 13.0,
+            "Oct": 9.9,
+            "Nov": 6.2,
+            "Dec": 3.8
+          },
+          "year": 9.2
+        },
+        "precipitation_mm": {
+          "monthly": {
+            "Jan": 47.6,
+            "Feb": 41.8,
+            "Mar": 45.2,
+            "Apr": 45.8,
+            "May": 69.0,
+            "Jun": 51.3,
+            "Jul": 59.4,
+            "Aug": 58.0,
+            "Sep": 44.7,
+            "Oct": 55.2,
+            "Nov": 54.3,
+            "Dec": 62.0
+          },
+          "year": 634.3
+        },
+        "rainy_days": {
+          "monthly": {
+            "Jan": 9.9,
+            "Feb": 9.1,
+            "Mar": 9.5,
+            "Apr": 8.6,
+            "May": 9.2,
+            "Jun": 8.3,
+            "Jul": 7.4,
+            "Aug": 8.1,
+            "Sep": 7.5,
+            "Oct": 9.5,
+            "Nov": 10.4,
+            "Dec": 11.4
+          },
+          "year": 108.9
+        },
+        "humidity_pct": {
+          "monthly": {
+            "Jan": 83.0,
+            "Feb": 78.0,
+            "Mar": 73.0,
+            "Apr": 69.0,
+            "May": 70.0,
+            "Jun": 69.0,
+            "Jul": 68.0,
+            "Aug": 71.0,
+            "Sep": 76.0,
+            "Oct": 82.0,
+            "Nov": 84.0,
+            "Dec": 84.0
+          },
+          "year": 76.0
+        },
+        "sunshine_hours": {
+          "monthly": {
+            "Jan": 59.0,
+            "Feb": 83.7,
+            "Mar": 134.9,
+            "Apr": 177.3,
+            "May": 201.0,
+            "Jun": 203.5,
+            "Jul": 222.4,
+            "Aug": 215.3,
+            "Sep": 174.7,
+            "Oct": 118.6,
+            "Nov": 69.8,
+            "Dec": 56.9
+          },
+          "year": 1717.0
+        }
+      }
     }
   ],
   "errors": []

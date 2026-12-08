@@ -65,6 +65,25 @@
       "minTemp": 24,
       "utezVreme": 0.2,
       "prejeto": "2026-12-08T08:35:14.114Z"
+    },
+    {
+      "cas": "2026-12-08T08:45:20.443Z",
+      "povzetek": "Iskanje optimalnega časa za 5 noči v Parizu za 2 osebe, odhod iz Benetk (VCE).",
+      "odhod": "VCE",
+      "destinacije": [
+        {
+          "ime": "Pariz",
+          "iata": "CDG",
+          "drzavaKoda": "FR"
+        }
+      ],
+      "meseci": [],
+      "noci": 5,
+      "osebe": 2,
+      "maxCena": null,
+      "minTemp": null,
+      "utezVreme": 0.5,
+      "prejeto": "2026-12-08T08:45:20.444Z"
     }
   ],
   "priporocila": [
@@ -139,6 +158,24 @@
       "vremeOcena": 100,
       "tocke": 100,
       "prejeto": "2026-12-08T08:35:26.979Z"
+    },
+    {
+      "cas": "2026-12-08T08:45:40.113Z",
+      "ime": "Pariz",
+      "iata": "CDG",
+      "odhod": "VCE",
+      "kljuc": "2027-07",
+      "mesec": 7,
+      "osebe": 2,
+      "noci": 5,
+      "cenaLeta": 224,
+      "cenaHotela": 538,
+      "skupaj": 762,
+      "prihranek": 236,
+      "temp": 25.7,
+      "vremeOcena": 87,
+      "tocke": 87,
+      "prejeto": "2026-12-08T08:45:40.114Z"
     }
   ]
 }

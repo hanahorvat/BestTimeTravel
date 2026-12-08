@@ -4,74 +4,229 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BestTimeTravel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #222; margin: 0; }
-    main { max-width: 900px; margin: 0 auto; padding: 16px; }
-    .okvir { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px;
-               border: 1px solid #ccc; border-radius: 8px; min-height: 70px; }
-    button { font: inherit; padding: 10px 18px; border: 0; border-radius: 8px; background: #0f766e;
-             color: #fff; cursor: pointer; margin-top: 8px; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .primeri button { background: #e7f2f1; color: #0f766e; padding: 6px 10px; font-size: 14px; margin: 4px 4px 0 0; }
-    .znacka { display: inline-block; background: #e7f2f1; color: #0f766e; border-radius: 12px;
-              padding: 3px 10px; margin: 4px 4px 0 0; font-size: 14px; }
-    .ponudba { border: 1px solid #e3e3e3; border-radius: 8px; padding: 12px; margin-top: 10px; }
-    .ponudba h3 { margin: 0 0 4px; }
-    .cena { font-size: 20px; font-weight: 700; color: #0f766e; }
-    .opozorilo { color: #c0392b; }
-    .napaka { color: #c0392b; font-weight: 600; }
-    small, .siv { color: #777; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
-    .tabela { overflow-x: auto; }
-    .priporocilo { background: #e7f2f1; border-radius: 8px; padding: 12px; margin-top: 10px; }
-    .graf { height: 260px; margin-top: 12px; }
-    tr.najboljsi td { background: #f0faf8; font-weight: 600; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; padding: 8px; border-radius: 6px; font-size: 13px; }
+    :root {
+      --crnilo: #12263A;        /* besedilo */
+      --morje: #0E7C7B;         /* glavna barva, dejanja */
+      --morje-temno: #095E5D;
+      --morje-svetlo: #DDF0EE;
+      --megla: #EEF4F6;         /* ozadje strani */
+      --sonce: #F2B33D;         /* vreme */
+      --sonce-svetlo: #FCEFD3;
+      --korala: #D2483C;        /* napake, rast cene */
+      --korala-svetlo: #FBE5E2;
+      --povrsina: #FFFFFF;
+      --crta: #D6E2E7;
+      --sivo: #5B7282;
+      --naslovi: "Bricolage Grotesque", system-ui, sans-serif;
+      --besedilo: "Figtree", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--besedilo); font-size: 16px; line-height: 1.5; color: var(--crnilo); background: var(--megla); }
+    h1, h2, h3 { font-family: var(--naslovi); line-height: 1.15; margin: 0; }
+    h2 { font-size: 1.5rem; font-weight: 700; }
+    h3 { font-size: 1.05rem; font-weight: 700; }
+    p { margin: 0; }
+    a { color: var(--morje-temno); }
+    :focus-visible { outline: 3px solid var(--sonce); outline-offset: 2px; border-radius: 6px; }
+    .sivo { color: var(--sivo); }
+    .majhno { font-size: .875rem; }
+
+    /* ikone (Google Material Symbols) */
+    .ikona { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 1.25em;
+             line-height: 1; display: inline-block; vertical-align: -0.22em; white-space: nowrap;
+             font-variation-settings: "FILL" 0, "wght" 400, "opsz" 24; -webkit-font-smoothing: antialiased; }
+    .ikona.polna { font-variation-settings: "FILL" 1, "wght" 400, "opsz" 24; }
+    .vrti { animation: vrtenje 1s linear infinite; }
+    @keyframes vrtenje { to { transform: rotate(360deg); } }
+
+    /* ------------------------------------------------ glava in meni */
+    .glava { position: sticky; top: 0; z-index: 20; background: var(--povrsina); border-bottom: 1px solid var(--crta); }
+    .glava-vsebina { max-width: 1080px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 24px; min-height: 64px; }
+    .logo { width: 150px; height: auto; color: var(--crnilo); display: block; }
+    .meni { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .meni::-webkit-scrollbar { display: none; }
+    .zavihek { display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 64px; border: 0; background: none;
+               font: 500 .95rem var(--besedilo); color: var(--sivo); cursor: pointer; white-space: nowrap;
+               border-bottom: 3px solid transparent; margin: 0; border-radius: 0; }
+    .zavihek:hover { color: var(--crnilo); }
+    .zavihek[aria-selected="true"] { color: var(--morje-temno); border-bottom-color: var(--morje); }
+    .zavihek[aria-selected="true"] .ikona { font-variation-settings: "FILL" 1, "wght" 400, "opsz" 24; }
+    .stevec { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--morje); color: #fff;
+              font-size: .75rem; font-weight: 600; display: inline-grid; place-items: center; }
+    .stevec[hidden] { display: none; }
+    .storitve { display: flex; gap: 12px; }
+    .storitev { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--sivo); white-space: nowrap; }
+    .storitev::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #B8C6CE; }
+    .storitev.deluje::before { background: #2BA36B; }
+    .storitev.ne-deluje::before { background: var(--korala); }
+
+    main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 96px; }
+    .stran[hidden] { display: none; }
+    .stran > * + * { margin-top: 24px; }
+    .uvod { max-width: 720px; }
+    .uvod p { margin-top: 8px; color: var(--sivo); }
+
+    /* ------------------------------------------------ iskanje */
+    .naslov-iskanja { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; max-width: 14ch; }
+    .sezonski-trak { margin-top: 28px; max-width: 560px; }
+    .meseci-traku { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+    .mesec-traku { height: 40px; border-radius: 6px; display: grid; place-items: end center; padding-bottom: 4px;
+                   font-size: .75rem; font-weight: 600; background: var(--povrsina); color: var(--sivo); }
+    .mesec-traku.vrh { background: var(--sonce); color: var(--crnilo); }
+    .mesec-traku.ramenska { background: var(--morje); color: #fff; height: 52px; }
+    .mesec-traku.nizka { background: #D9E4E9; }
+    .meseci-traku { align-items: end; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: .85rem; color: var(--sivo); }
+    .legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .legenda .l-vrh::before { background: var(--sonce); }
+    .legenda .l-ramenska::before { background: var(--morje); }
+    .legenda .l-nizka::before { background: #D9E4E9; }
+
+    .iskalnik { margin-top: 32px; background: var(--povrsina); border: 1px solid var(--crta); border-radius: 16px; padding: 8px; }
+    .iskalnik textarea { width: 100%; border: 0; resize: vertical; min-height: 84px; padding: 12px 14px;
+                         font: 1.05rem/1.5 var(--besedilo); color: var(--crnilo); background: transparent; border-radius: 10px; }
+    .iskalnik textarea:focus { outline: none; }
+    .iskalnik:focus-within { border-color: var(--morje); box-shadow: 0 0 0 3px var(--morje-svetlo); }
+    .iskalnik-noga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 6px 6px; }
+    .primeri { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .primer { border: 1px solid var(--crta); background: var(--megla); color: var(--crnilo); border-radius: 999px;
+              padding: 6px 12px; font: .85rem var(--besedilo); cursor: pointer; text-align: left; }
+    .primer:hover { border-color: var(--morje); color: var(--morje-temno); }
+
+    .gumb { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 10px 18px;
+            font: 600 .95rem var(--besedilo); cursor: pointer; background: var(--morje); color: #fff; }
+    .gumb:hover { background: var(--morje-temno); }
+    .gumb:disabled { opacity: .65; cursor: wait; }
+    .gumb.drugotni { background: var(--morje-svetlo); color: var(--morje-temno); }
+    .gumb.drugotni:hover { background: #CBE7E4; }
+    .gumb.majhen { padding: 6px 12px; font-size: .85rem; border-radius: 8px; }
+    .gumb.tih { background: none; color: var(--sivo); padding: 6px 8px; }
+    .gumb.tih:hover { color: var(--korala); background: var(--korala-svetlo); }
+
+    /* povzetek želja */
+    .zelje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .zelje p { width: 100%; }
+    .znacka { display: inline-flex; align-items: center; gap: 6px; background: var(--povrsina); border: 1px solid var(--crta);
+              border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+    .znacka .ikona { color: var(--morje); font-size: 1.1em; }
+
+    /* plošča (destinacija, spremljanja, vreme, statistika) */
+    .plosca { background: var(--povrsina); border: 1px solid var(--crta); border-radius: 16px; padding: 24px; }
+    .plosca-glava { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+    .koda { font: 600 .8rem var(--besedilo); color: var(--sivo); background: var(--megla); border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: 4px; }
+    .status { display: flex; align-items: center; gap: 6px; font-size: .875rem; color: var(--morje-temno); }
+    .opozorilo { display: flex; gap: 8px; align-items: flex-start; color: #8A2C23; background: var(--korala-svetlo);
+                 border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin-bottom: 8px; }
+    .napaka { color: var(--korala); font-weight: 600; }
+
+    .rezultat { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 24px; align-items: start; }
+    .priporocilo { background: var(--megla); border-radius: 12px; padding: 18px; }
+    .priporocilo h3 { font-size: 1.35rem; }
+    .priporocilo .oznaka-priporocila { font-size: .85rem; color: var(--sivo); }
+    .postavke { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; font-size: .95rem; }
+    .postavke li { display: flex; gap: 10px; align-items: flex-start; }
+    .postavke .ikona { color: var(--morje); }
+    .skupaj { font: 700 2rem var(--naslovi); color: var(--morje-temno); }
+    .prihranek { display: flex; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }
+    .prihranek .ikona { color: #2BA36B; }
+    .priporocilo .gumb { margin-top: 14px; }
+    .graf { height: 280px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-weight: 600; color: var(--sivo); font-size: .8rem; padding: 8px; border-bottom: 1px solid var(--crta); }
+    td { padding: 8px; border-bottom: 1px solid var(--megla); white-space: nowrap; }
+    .tabela { overflow-x: auto; margin-top: 20px; }
     tr.mesec { cursor: pointer; }
-    tr.mesec:hover td { background: #fafafa; }
-    .status { color: #0f766e; font-size: 14px; margin-top: 6px; }
-    .vrstica { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .vrstica label { display: flex; flex-direction: column; font-size: 13px; color: #666; }
-    .vrstica select, .vrstica input { font: inherit; font-size: 15px; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
-    .vrstica input { width: 80px; }
-    .vrstica button { margin-top: 0; }
-    .napredek { font-size: 14px; margin: 2px 0; }
-    .stat-ploscice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
-    .stat-ploscica { background: #f5f8f8; border-radius: 8px; padding: 10px; }
-    .stat-ploscica b { display: block; font-size: 22px; color: #0f766e; }
-    .stat-ploscica span { font-size: 13px; color: #666; }
-    .stat-stolpci { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .stat-vrstica { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
-    .stat-vrstica .trak { height: 10px; background: #9fd3cc; border-radius: 5px; }
-    .stat-vrstica .ime { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stat-cev { font-size: 13px; color: #666; }
-    .spremljanje { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
-                   border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px; margin-top: 8px; }
-    .spremljanje.pod-ciljno { border-color: #0f766e; background: #f0faf8; }
-    .spremljanje .dejanja { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #666; }
-    .spremljanje input { width: 80px; font: inherit; padding: 4px; border: 1px solid #ccc; border-radius: 6px; }
-    .spremljanje button { margin-top: 0; }
-    .padec { color: #0f766e; font-weight: 600; }
-    .rast { color: #c0392b; font-weight: 600; }
+    tr.mesec:hover td { background: #F6FAFB; }
+    tr.najboljsi td { background: var(--morje-svetlo); font-weight: 600; }
+    .pod-tabelo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+    .vir { font-size: .8rem; color: var(--sivo); margin-top: 16px; }
+
+    /* ------------------------------------------------ spremljanja */
+    .spremljanje { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center;
+                   border: 1px solid var(--crta); border-radius: 12px; padding: 16px; }
+    .spremljanje + .spremljanje { margin-top: 10px; }
+    .spremljanje.pod-ciljno { border-color: var(--morje); background: #F3FAF9; }
+    .spremljanje-cena { font: 700 1.5rem var(--naslovi); }
+    .spremljanje .dejanja { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: .85rem; color: var(--sivo); }
+    .spremljanje input { width: 90px; font: inherit; font-size: .9rem; padding: 4px 8px; border: 1px solid var(--crta); border-radius: 8px; color: var(--crnilo); }
+    .padec { color: #1E8A57; font-weight: 600; }
+    .rast { color: var(--korala); font-weight: 600; }
+    .cilj-dosezen { display: inline-flex; gap: 4px; align-items: center; color: var(--morje-temno); font-weight: 600; }
+    .prazno { text-align: center; padding: 32px 16px; color: var(--sivo); }
+    .prazno .ikona { font-size: 2.5rem; color: #B8C6CE; display: block; margin: 0 auto 8px; }
+
+    /* ------------------------------------------------ vreme (gRPC) */
+    .polja { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .polja label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--sivo); }
+    .polja select, .polja input { font: inherit; font-size: .95rem; color: var(--crnilo); padding: 8px 10px; border: 1px solid var(--crta); border-radius: 10px; background: var(--povrsina); }
+    .polja select { min-width: 220px; }
+    .polja input { width: 110px; }
+    .najlepsi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .najlepsi-mesec { background: var(--sonce-svetlo); border-radius: 10px; padding: 10px 14px; }
+    .najlepsi-mesec b { display: block; font-family: var(--naslovi); font-size: 1.1rem; }
+    .ocena-trak { display: inline-block; height: 8px; border-radius: 4px; background: var(--sonce); vertical-align: middle; margin-right: 8px; }
+    .napredek { display: flex; gap: 8px; align-items: center; font-size: .9rem; padding: 4px 0; }
+    .napredek .ikona.ok { color: #2BA36B; }
+    .napredek .ikona.ne { color: var(--korala); }
+
+    /* ------------------------------------------------ statistika */
+    .stevila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stevilo { border-left: 3px solid var(--morje); padding: 4px 0 4px 12px; }
+    .stevilo b { display: block; font: 700 1.75rem var(--naslovi); }
+    .stevilo span { font-size: .85rem; color: var(--sivo); }
+    .stolpci { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 28px; }
+    .trak-vrstica { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; font-size: .9rem; margin-top: 8px; }
+    .trak-vrstica .trak { height: 10px; background: var(--morje); border-radius: 5px; opacity: .75; }
+    .trak-vrstica .ime { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .zadnje { list-style: none; padding: 0; margin: 8px 0 0; }
+    .zadnje li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--megla); font-size: .9rem; }
+
+    /* ------------------------------------------------ obvestila */
     #obvestila { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px;
-                 max-width: min(360px, calc(100vw - 32px)); z-index: 10; }
-    .obvestilo { background: #1d2433; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 14px;
-                 box-shadow: 0 4px 12px rgba(0,0,0,.2); }
-    .obvestilo.dobro { background: #0f766e; }
-    .gumb-sekundarni { background: #e7f2f1; color: #0f766e; padding: 6px 12px; font-size: 14px; }
+                 max-width: min(380px, calc(100vw - 32px)); z-index: 30; }
+    .obvestilo { display: flex; gap: 10px; align-items: flex-start; background: var(--crnilo); color: #fff; padding: 12px 14px;
+                 border-radius: 12px; font-size: .9rem; box-shadow: 0 8px 24px rgba(18, 38, 58, .25); animation: prihod .25s ease-out; }
+    .obvestilo.dobro { background: var(--morje-temno); }
+    .obvestilo .ikona { color: var(--sonce); }
+    @keyframes prihod { from { transform: translateY(8px); opacity: 0; } }
+
+    @media (max-width: 860px) {
+      .glava-vsebina { flex-wrap: wrap; gap: 0 16px; padding-top: 8px; }
+      .storitve { order: 2; }
+      .meni { order: 3; flex-basis: 100%; }
+      .zavihek { height: 48px; }
+      .rezultat { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .storitve { display: none; }
+      .logo { width: 120px; }
+      .iskalnik-noga { flex-direction: column; align-items: stretch; }
+      .iskalnik-noga .gumb { justify-content: center; }
+      main { padding-top: 24px; }
+      .plosca { padding: 18px; }
+      .mesec-traku { font-size: .65rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vrti, .obvestilo { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <menu>
-    <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
- width="120px" height="120px" viewBox="0 0 2000.000000 2000.000000"
+<header class="glava">
+  <div class="glava-vsebina">
+    <a href="#iskanje" aria-label="BestTimeTravel, na začetek"><svg version="1.0" xmlns="http://www.w3.org/2000/svg"
+ class="logo" aria-label="BestTimeTravel" viewBox="140 520 1740 670"
  preserveAspectRatio="xMidYMid meet">
 
 <g transform="translate(0.000000,2000.000000) scale(0.100000,-0.100000)"
-fill="#000000" stroke="none">
+fill="currentColor" stroke="none">
 <path d="M6559 14443 c-19 -22 -24 -201 -9 -323 32 -266 76 -436 197 -752 l18
 -48 -130 -130 c-71 -71 -132 -130 -136 -130 -3 0 -12 18 -19 40 -7 22 -16 40
 -20 40 -17 0 -101 -64 -124 -95 l-27 -35 21 -40 21 -41 -88 -97 c-48 -53 -129
@@ -167,58 +322,136 @@ c-4 78 -12 135 -23 164 -9 24 -17 54 -17 67 l0 24 -316 0 -317 0 7 -46z"/>
 <path d="M11120 8630 l0 -180 315 0 315 0 0 180 0 180 -315 0 -315 0 0 -180z"/>
 <path d="M12680 8630 l0 -180 318 2 317 3 3 178 2 177 -320 0 -320 0 0 -180z"/>
 </g>
-</svg>
+</svg></a>
+    <nav class="meni" role="tablist" aria-label="Glavni meni">
+      <button class="zavihek" role="tab" data-zavihek="iskanje" aria-selected="true">
+        <span class="ikona">travel_explore</span>Iskanje</button>
+      <button class="zavihek" role="tab" data-zavihek="spremljanja" aria-selected="false">
+        <span class="ikona">notifications</span>Spremljanja <span class="stevec" id="stevecSpremljanj" hidden>0</span></button>
+      <button class="zavihek" role="tab" data-zavihek="vreme" aria-selected="false">
+        <span class="ikona">partly_cloudy_day</span>Vreme</button>
+      <button class="zavihek" role="tab" data-zavihek="statistika" aria-selected="false">
+        <span class="ikona">bar_chart</span>Statistika</button>
+    </nav>
+    <div class="storitve" aria-label="Stanje storitev">
+      <span class="storitev" id="stanjeGrpc" title="Vremenska storitev (gRPC, Python)">Vreme</span>
+      <span class="storitev" id="stanjeRabbit" title="Dogodkovno vodilo (RabbitMQ)">Vodilo</span>
+      <span class="storitev" id="stanjeCev" title="Statistični proces (poimenovana cev)">Statistika</span>
+    </div>
+  </div>
+</header>
 
-  </menu>
 <main>
-  <h1>Kam in kdaj na potovanje?</h1>
-  <p class="siv">Opiši, kam bi rad potoval. AI razbere tvoje želje, aplikacija pa poišče mesec z lepim vremenom in najnižjo ceno leta in hotela.</p>
-
-  <div class="okvir">
-    <textarea id="vnos" placeholder="npr. Kdaj je najbolje iti v Lizbono? Letim iz Benetk, 5 noči, za 2 osebi."></textarea>
-    <div class="primeri" id="primeri">
-      <button>Kdaj je najbolje iti v Lizbono? Letim iz Benetk, 5 noči za 2 osebi.</button>
-      <button>Na toplo ob morju spomladi, čim ceneje, iz Zagreba</button>
-      <button>Tokio ali Bangkok, vreme mi je najpomembnejše</button>
+  <!-- ============================================== ISKANJE -->
+  <section class="stran" id="stran-iskanje" role="tabpanel">
+    <div class="uvod">
+      <h1 class="naslov-iskanja">Kdaj je najbolje iti?</h1>
+      <p>Opiši, kam bi rad potoval. Poiščemo mesec, ko je vreme še lepo, let in hotel pa cenejša kot v vrhu sezone.</p>
     </div>
-    <button id="isci">Išči</button>
-  </div>
 
-  <div id="izpis"></div>
-
-  <div class="okvir">
-    <h2>Moja spremljanja cen <small>(dogodkovno vodilo RabbitMQ)</small></h2>
-    <div id="stanjeVodila" class="stat-cev">⏳ Povezujem …</div>
-    <div id="spremljanja"><p class="siv">Pri priporočenem terminu klikni »🔔 Spremljaj ceno«.</p></div>
-  </div>
-
-  <div class="okvir">
-    <h2>Vreme po destinacijah <small>(gRPC storitev v Pythonu)</small></h2>
-    <div class="vrstica">
-      <label>Destinacija <select id="izbiraDest"><option value="">nalagam …</option></select></label>
-      <label>Vsaj °C <input id="minTemp" type="number" placeholder="npr. 24"></label>
-      <button class="gumb-sekundarni" id="osvezi">Osveži z Wikipedije</button>
+    <div class="sezonski-trak" aria-hidden="true">
+      <div class="meseci-traku">
+        <div class="mesec-traku nizka">J</div><div class="mesec-traku nizka">F</div><div class="mesec-traku nizka">M</div>
+        <div class="mesec-traku ramenska">A</div><div class="mesec-traku ramenska">M</div><div class="mesec-traku vrh">J</div>
+        <div class="mesec-traku vrh">J</div><div class="mesec-traku vrh">A</div><div class="mesec-traku ramenska">S</div>
+        <div class="mesec-traku ramenska">O</div><div class="mesec-traku nizka">N</div><div class="mesec-traku nizka">D</div>
+      </div>
+      <div class="legenda"><span class="l-vrh">vrh sezone</span><span class="l-ramenska">ramenska sezona, naš cilj</span><span class="l-nizka">nizka sezona</span></div>
     </div>
-    <div id="vremeIzpis"></div>
-    <div id="osveziIzpis"></div>
-  </div>
 
-  <div class="okvir">
-    <h2>Kaj iščejo drugi popotniki <small>(statistični proces prek poimenovane cevi)</small></h2>
-    <div id="statistika"><div class="status">⏳ Nalagam statistiko …</div></div>
-  </div>
+    <div class="iskalnik">
+      <textarea id="vnos" aria-label="Kam in kdaj bi rad potoval?" placeholder="npr. Kdaj je najbolje iti v Lizbono? Letim iz Benetk, 5 noči, za 2 osebi."></textarea>
+      <div class="iskalnik-noga">
+        <div class="primeri" id="primeri">
+          <button class="primer">Kdaj je najbolje iti v Lizbono? Letim iz Benetk, 5 noči za 2 osebi.</button>
+          <button class="primer">Na toplo ob morju spomladi, čim ceneje, iz Zagreba</button>
+          <button class="primer">Tokio ali Bangkok, vreme mi je najpomembnejše</button>
+        </div>
+        <button class="gumb" id="isci"><span class="ikona">search</span><span>Poišči termin</span></button>
+      </div>
+    </div>
+
+    <div id="izpis"></div>
+  </section>
+
+  <!-- ============================================== SPREMLJANJA (RabbitMQ) -->
+  <section class="stran" id="stran-spremljanja" role="tabpanel" hidden>
+    <div class="uvod">
+      <h2>Spremljanja cen</h2>
+      <p>Cene letov, ki jih spremljaš. Cenovni nadzornik jih redno preverja in te obvesti, ko pade cena pod tvojo ciljno.</p>
+    </div>
+    <div class="plosca">
+      <div id="stanjeVodila" class="status"><span class="ikona vrti">progress_activity</span>Povezujem z dogodkovnim vodilom …</div>
+      <div id="spremljanja" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- ============================================== VREME (gRPC) -->
+  <section class="stran" id="stran-vreme" role="tabpanel" hidden>
+    <div class="uvod">
+      <h2>Vreme po destinacijah</h2>
+      <p>Podnebni podatki z Wikipedije po mesecih. Pridobi jih vremenska storitev v Pythonu prek gRPC.</p>
+    </div>
+    <div class="plosca">
+      <div class="polja">
+        <label>Destinacija <select id="izbiraDest"><option value="">nalagam …</option></select></label>
+        <label>Najmanj °C <input id="minTemp" type="number" placeholder="npr. 24"></label>
+        <button class="gumb drugotni" id="osvezi"><span class="ikona">sync</span>Osveži z Wikipedije</button>
+      </div>
+      <div id="vremeIzpis"></div>
+      <div id="osveziIzpis"></div>
+    </div>
+  </section>
+
+  <!-- ============================================== STATISTIKA (poimenovana cev) -->
+  <section class="stran" id="stran-statistika" role="tabpanel" hidden>
+    <div class="uvod">
+      <h2>Kaj iščejo drugi popotniki</h2>
+      <p>Statistika vseh iskanj in priporočil. Vodi jo ločen proces, s katerim se aplikacija pogovarja prek poimenovane cevi.</p>
+    </div>
+    <div class="plosca">
+      <div id="statistika"><div class="status"><span class="ikona vrti">progress_activity</span>Nalagam statistiko …</div></div>
+    </div>
+  </section>
 </main>
-<div id="obvestila"></div>
+<div id="obvestila" aria-live="polite"></div>
 
 <script>
 const MESECI = ["januar", "februar", "marec", "april", "maj", "junij",
                 "julij", "avgust", "september", "oktober", "november", "december"];
 
+const ikona = (ime, razred = "") => `<span class="ikona ${razred}" aria-hidden="true">${ime}</span>`;
+const nalagam = (besedilo) => `<div class="status">${ikona("progress_activity", "vrti")}${besedilo}</div>`;
+
+// ------------------------------------------------------------------ meni (zavihki)
+
+function odpriZavihek(ime) {
+  if (!document.getElementById("stran-" + ime)) ime = "iskanje";
+  document.querySelectorAll(".zavihek").forEach((z) => z.setAttribute("aria-selected", String(z.dataset.zavihek === ime)));
+  document.querySelectorAll(".stran").forEach((s) => { s.hidden = s.id !== "stran-" + ime; });
+  if (location.hash !== "#" + ime) history.replaceState(null, "", "#" + ime);
+  osveziStevec();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll(".zavihek").forEach((z) => { z.onclick = () => odpriZavihek(z.dataset.zavihek); });
+window.addEventListener("hashchange", () => odpriZavihek(location.hash.slice(1)));
+
+function nastaviStanje(id, deluje) {
+  const el = document.getElementById(id);
+  el.classList.toggle("deluje", deluje);
+  el.classList.toggle("ne-deluje", !deluje);
+}
+
+// ------------------------------------------------------------------ iskanje
+
 // Primeri: klik napolni polje za vnos
 document.querySelectorAll("#primeri button").forEach((gumb) => {
-  gumb.onclick = () => { document.getElementById("vnos").value = gumb.textContent; };
+  gumb.onclick = () => { document.getElementById("vnos").value = gumb.textContent; document.getElementById("vnos").focus(); };
 });
 document.getElementById("isci").onclick = isci;
+document.getElementById("vnos").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) isci();
+});
 
 async function isci() {
   const vnos = document.getElementById("vnos").value;
@@ -230,7 +463,7 @@ async function isci() {
     { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   gumb.disabled = true;
-  gumb.textContent = "AI razmišlja …";
+  gumb.innerHTML = `${ikona("progress_activity", "vrti")}<span>AI razbira želje …</span>`;
   izpis.innerHTML = "";
   try {
     const odgovor = await fetch("/api/iskanje", {
@@ -242,28 +475,28 @@ async function isci() {
     if (podatki.napaka) throw new Error(podatki.napaka);
     prikazi(podatki);
   } catch (napaka) {
-    izpis.innerHTML = `<div class="okvir napaka">Napaka: ${napaka.message}</div>`;
+    izpis.innerHTML = `<div class="opozorilo">${ikona("error")}<span>${varno(napaka.message)}</span></div>`;
   } finally {
     gumb.disabled = false;
-    gumb.textContent = "Išči";
+    gumb.innerHTML = `${ikona("search")}<span>Poišči termin</span>`;
   }
 }
 
 // odgovor modela ne sme vsebovati HTML kode
-const varno = (t) => String(t).replace(/[&<>"]/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]));
+const varno = (t) => String(t).replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
 
-// Parametre, ki jih je vrnil AI, prikažemo kot značke
+// Parametre, ki jih je vrnil AI, prikažemo kot značke z ikonami
 function znacke(f) {
   const z = [];
-  z.push(varno(f.odhod));
-  z.push(varno(f.destinacije.map((d) => d.ime).join(", ")));
-  if (f.meseci.length) z.push(f.meseci.map((m) => MESECI[m - 1]).join(", "));
-  z.push(f.noci + " noči");
-  z.push(f.osebe + (f.osebe === 1 ? " oseba" : " osebi/e"));
-  if (f.maxCena !== null) z.push(f.maxCena + " €");
-  if (f.minTemp !== null) z.push(f.minTemp + " °C");
-  z.push(Math.round(f.utezVreme * 100) + " % : cena " + Math.round((1 - f.utezVreme) * 100) + " %");
-  return z.map((t) => `<span class="znacka">${t}</span>`).join("");
+  z.push(["flight_takeoff", "iz " + varno(f.odhod)]);
+  z.push(["location_on", varno(f.destinacije.map((d) => d.ime).join(", "))]);
+  if (f.meseci.length) z.push(["calendar_month", f.meseci.map((m) => MESECI[m - 1]).join(", ")]);
+  z.push(["bedtime", f.noci + " noči"]);
+  z.push(["group", f.osebe + (f.osebe === 1 ? " oseba" : " osebi/e")]);
+  if (f.maxCena !== null) z.push(["payments", "do " + f.maxCena + " €"]);
+  if (f.minTemp !== null) z.push(["thermostat", "vsaj " + f.minTemp + " °C"]);
+  z.push(["balance", "vreme " + Math.round(f.utezVreme * 100) + " % · cena " + Math.round((1 - f.utezVreme) * 100) + " %"]);
+  return z.map(([i, t]) => `<span class="znacka">${ikona(i)}${t}</span>`).join("");
 }
 
 const evri = (n) => (n === null || n === undefined ? "–" : Math.round(n) + " €");
@@ -282,7 +515,7 @@ function naslednjihDvanajst() {
   }).filter((k) => !filtri.meseci.length || filtri.meseci.includes(Number(k.slice(5))));
 }
 
-// 1. rezultat iskanja: filtri iz AI + vreme (gRPC PridobiVreme) -> izrišemo kartice
+// 1. rezultat iskanja: filtri iz AI + vreme (gRPC PridobiVreme) -> izrišemo plošče
 function prikazi(podatki) {
   analize.forEach((a) => a.tok && a.tok.close());
   filtri = podatki.filtri;
@@ -296,31 +529,37 @@ function prikazi(podatki) {
   });
 
   document.getElementById("izpis").innerHTML = `
-    <div class="okvir">
-      <b>Tvoje želje:</b> ${varno(filtri.povzetek || "-")}
-      <div>${znacke(filtri)}</div>
+    <div class="zelje">
+      <p><b>Razumeli smo:</b> ${varno(filtri.povzetek || "-")}</p>
+      ${znacke(filtri)}
     </div>
     ${analize.map((a, i) => `
-      <div class="okvir">
-        <h2>${varno(a.destinacija.ime)} <small>(${varno(a.destinacija.iata)}, ${varno(a.destinacija.drzavaKoda)})</small></h2>
-        <div id="status${i}" class="status">⏳ Pridobivam lete in hotele …</div>
+      <article class="plosca">
+        <div class="plosca-glava">
+          <h2>${varno(a.destinacija.ime)}<span class="koda">${varno(a.destinacija.iata)} · ${varno(a.destinacija.drzavaKoda)}</span></h2>
+          <div id="status${i}" class="status">${ikona("progress_activity", "vrti")}Iščem lete in hotele …</div>
+        </div>
         <div id="opozorila${i}"></div>
-        <div id="priporocilo${i}"></div>
-        <div class="graf"><canvas id="graf${i}"></canvas></div>
+        <div class="rezultat">
+          <div id="priporocilo${i}"><div class="priporocilo sivo">Priporočilo se pojavi, ko bodo znane cene.</div></div>
+          <div class="graf"><canvas id="graf${i}" aria-label="Cena leta in ocena vremena po mesecih"></canvas></div>
+        </div>
         <div class="tabela"><table>
           <thead><tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Vreme</th><th>Let</th><th>Hotel</th><th>Skupaj</th><th>Točke</th></tr></thead>
           <tbody id="tabela${i}"></tbody>
         </table></div>
-        <small>Klikni mesec za ceno hotela v tem mesecu.</small>
-        <div><button class="gumb-sekundarni" onclick="primerjajLetalisca(${i})">Primerjaj odhodna letališča</button></div>
+        <div class="pod-tabelo">
+          <span class="sivo majhno">${ikona("touch_app")} Klikni mesec, da vidiš ceno hotela.</span>
+          <button class="gumb drugotni majhen" onclick="primerjajLetalisca(${i})">${ikona("compare_arrows")}Primerjaj odhodna letališča</button>
+        </div>
         <div id="letalisca${i}"></div>
-        <small>Vreme: Wikipedia (parser.py) · Leti: Travelpayouts (shranjene cene; ≈ = ocena iz enosmerne cene × 2) · Hoteli: LiteAPI</small>
-      </div>`).join("")}`;
+        <p class="vir">Vreme: Wikipedia (parser.py) · Leti: Travelpayouts, shranjene cene (≈ ocena iz enosmerne cene × 2) · Hoteli: LiteAPI</p>
+      </article>`).join("")}`;
 
   analize.forEach((a, i) => { narisiTabelo(i); narisiGraf(i); zacniAnalizo(i); });
 }
 
-// 2. gRPC tok AnalizirajDestinacijo prek Server-Sent Events: vsako sporočilo takoj prikažemo
+// 2. analiza destinacije prek Server-Sent Events: vsako sporočilo takoj prikažemo
 function zacniAnalizo(i) {
   const a = analize[i];
   const url = `/api/analiza?i=${i}&filtri=${encodeURIComponent(JSON.stringify(filtri))}`;
@@ -335,7 +574,7 @@ function zacniAnalizo(i) {
     } else if (s.vrsta === "opozorilo") {
       a.opozorila.push(s.sporocilo);
       document.getElementById("opozorila" + i).innerHTML =
-        a.opozorila.map((o) => `<div class="opozorilo">⚠️ ${varno(o)}</div>`).join("");
+        a.opozorila.map((o) => `<div class="opozorilo">${ikona("warning")}<span>${varno(o)}</span></div>`).join("");
     } else if (s.vrsta === "priporocilo") {
       a.priporocilo = s;
       narisiPriporocilo(i);
@@ -345,12 +584,14 @@ function zacniAnalizo(i) {
   };
   a.tok.addEventListener("konec", () => {
     a.tok.close();
-    document.getElementById("status" + i).textContent = a.priporocilo ? "✅ Analiza končana" : "Analiza končana brez priporočila";
+    document.getElementById("status" + i).innerHTML = a.priporocilo
+      ? `${ikona("check_circle")}Analiza končana`
+      : `${ikona("info")}Analiza končana brez priporočila`;
     naloziStatistiko(); // novo priporočilo je že v statistiki
   });
   a.tok.addEventListener("napaka", (dogodek) => {
     a.tok.close();
-    document.getElementById("status" + i).innerHTML = `<span class="napaka">Napaka: ${varno(JSON.parse(dogodek.data).napaka)}</span>`;
+    document.getElementById("status" + i).innerHTML = `<span class="napaka">${ikona("error")} ${varno(JSON.parse(dogodek.data).napaka)}</span>`;
   });
   a.tok.onerror = () => a.tok.close(); // brez samodejnega ponovnega povezovanja
 }
@@ -358,13 +599,14 @@ function zacniAnalizo(i) {
 function narisiTabelo(i) {
   const a = analize[i];
   document.getElementById("tabela" + i).innerHTML = [...a.vrstice.values()].map((v) => `
-    <tr class="mesec ${a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "najboljsi" : ""}" onclick="izberiMesec(${i}, '${v.kljuc}')">
+    <tr class="mesec ${a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "najboljsi" : ""}" onclick="izberiMesec(${i}, '${v.kljuc}')" tabindex="0"
+        onkeydown="if (event.key === 'Enter') izberiMesec(${i}, '${v.kljuc}')">
       <td>${imeMeseca(v.kljuc)}</td>
       <td>${v.vreme.imaPodatek ? v.vreme.temp + " °C" : "–"}</td>
       <td>${v.vreme.imaPodatek ? v.vreme.dezevniDnevi : "–"}</td>
       <td>${v.vreme.imaPodatek ? v.vreme.vremeOcena : "–"}</td>
       <td>${v.let ? (v.let.ocena ? "≈ " : "") + evri(v.let.cena * filtri.osebe) : "–"}</td>
-      <td>${v.hotel === "nalagam" ? "⏳" : v.hotel ? (v.hotel.najden ? evri(v.hotel.cena) : "ni ponudbe") : ""}</td>
+      <td>${v.hotel === "nalagam" ? ikona("progress_activity", "vrti") : v.hotel ? (v.hotel.najden ? evri(v.hotel.cena) : "ni ponudbe") : ""}</td>
       <td>${v.skupaj ? evri(v.skupaj) : ""}</td>
       <td>${v.tocke || ""}</td>
     </tr>`).join("");
@@ -375,15 +617,19 @@ function narisiPriporocilo(i) {
   const v = a.vrstice.get(a.priporocilo.kljuc);
   document.getElementById("priporocilo" + i).innerHTML = `
     <div class="priporocilo">
-      <b>Priporočen čas: ${imeMeseca(v.kljuc)}</b>
-      ${v.nadProracunom ? '<span class="opozorilo">· nad proračunom</span>' : ""}<br>
-      ✈️ let ${v.let.ocena ? "≈ " : ""}${evri(v.let.cena * filtri.osebe)} (${v.let.odhod || "?"} – ${v.let.povratek || "?"}, prestopi: ${v.let.prestopi})
-      ${v.let.povezava ? `· <a href="${varno(v.let.povezava)}" target="_blank">rezerviraj let</a>` : ""}<br>
-      🏨 ${v.hotel && v.hotel.najden ? `${varno(v.hotel.ime)}${v.hotel.zvezdice ? " " + "★".repeat(v.hotel.zvezdice) : ""}: ${evri(v.hotel.cena)}` : "cena hotela ni na voljo"}<br>
-      🌡️ ${v.vreme.imaPodatek ? v.vreme.temp + " °C · vreme " + v.vreme.vremeOcena + "/100" : "ni podatka o vremenu"}<br>
-      <span class="cena">Skupaj ${evri(v.skupaj)}</span>
-      ${a.priporocilo.prihranek > 0 ? `<div>Prihranek pri letu v primerjavi z najdražjim mesecem: <b>${evri(a.priporocilo.prihranek)}</b></div>` : ""}
-      <div><button class="gumb-sekundarni" id="spremljaj${i}" onclick="spremljajCeno(${i})">🔔 Spremljaj ceno</button></div>
+      <span class="oznaka-priporocila">Priporočen termin${v.nadProracunom ? ' · <span class="napaka">nad proračunom</span>' : ""}</span>
+      <h3>${imeMeseca(v.kljuc)}</h3>
+      <ul class="postavke">
+        <li>${ikona("flight")}<span>Let ${v.let.ocena ? "≈ " : ""}<b>${evri(v.let.cena * filtri.osebe)}</b><br>
+          <span class="sivo majhno">${v.let.odhod || "?"} – ${v.let.povratek || "?"}, prestopi: ${v.let.prestopi}
+          ${v.let.povezava ? ` · <a href="${varno(v.let.povezava)}" target="_blank" rel="noopener">rezerviraj</a>` : ""}</span></span></li>
+        <li>${ikona("hotel")}<span>${v.hotel && v.hotel.najden ? `${varno(v.hotel.ime)}${v.hotel.zvezdice ? " " + "★".repeat(v.hotel.zvezdice) : ""}: <b>${evri(v.hotel.cena)}</b>` : "cena hotela ni na voljo"}</span></li>
+        <li>${ikona("sunny")}<span>${v.vreme.imaPodatek ? v.vreme.temp + " °C, ocena vremena " + v.vreme.vremeOcena + "/100" : "ni podatka o vremenu"}</span></li>
+      </ul>
+      <div class="skupaj">${evri(v.skupaj)}</div>
+      <span class="sivo majhno">skupaj za ${filtri.osebe === 1 ? "1 osebo" : filtri.osebe + " osebi/e"}, ${filtri.noci} noči</span>
+      ${a.priporocilo.prihranek > 0 ? `<div class="prihranek">${ikona("savings")}<span>Pri letu prihraniš <b>${evri(a.priporocilo.prihranek)}</b> glede na najdražji mesec</span></div>` : ""}
+      <button class="gumb" id="spremljaj${i}" onclick="spremljajCeno(${i})">${ikona("notifications")}Spremljaj ceno</button>
     </div>`;
 }
 
@@ -399,7 +645,7 @@ async function izberiMesec(i, kljuc) {
   const p = new URLSearchParams({ mesto: a.destinacija.mesto, drzavaKoda: a.destinacija.drzavaKoda, prihod, odhod, osebe: filtri.osebe });
   const odgovor = await (await fetch("/api/hotel?" + p)).json();
   v.hotel = odgovor.napaka ? null : odgovor;
-  if (odgovor.napaka) document.getElementById("status" + i).innerHTML = `<span class="napaka">Hotel: ${varno(odgovor.napaka)}</span>`;
+  if (odgovor.napaka) document.getElementById("status" + i).innerHTML = `<span class="napaka">${ikona("error")} Hotel: ${varno(odgovor.napaka)}</span>`;
   if (v.let && v.hotel && v.hotel.najden) v.skupaj = v.let.cena * filtri.osebe + v.hotel.cena;
   narisiTabelo(i);
 }
@@ -410,36 +656,38 @@ function dodajDni(datum, dni) {
   return d.toISOString().slice(0, 10);
 }
 
-// 4. gumb -> gRPC PridobiLete za več odhodnih letališč hkrati
+// 4. gumb -> najcenejši let iz več odhodnih letališč hkrati
 async function primerjajLetalisca(i) {
   const a = analize[i];
   const izpis = document.getElementById("letalisca" + i);
-  izpis.innerHTML = '<div class="status">⏳ Primerjam letališča …</div>';
+  izpis.innerHTML = nalagam("Primerjam letališča …");
   const kljuci = [...a.vrstice.keys()];
   const vrstice = await Promise.all(LETALISCA.map(async (odhod) => {
     const p = new URLSearchParams({ odhod, cilj: a.destinacija.iata, noci: filtri.noci });
     const odgovor = await (await fetch("/api/leti?" + p)).json();
-    if (odgovor.napaka) return `<tr><td>${odhod}</td><td colspan="2" class="opozorilo">${varno(odgovor.napaka)}</td></tr>`;
+    if (odgovor.napaka) return `<tr><td>${odhod}</td><td colspan="2" class="napaka">${varno(odgovor.napaka)}</td></tr>`;
     const leti = odgovor.leti.filter((l) => kljuci.includes(l.kljuc));
-    if (!leti.length) return `<tr><td>${odhod}</td><td colspan="2" class="siv">ni shranjenih cen za izbrane mesece</td></tr>`;
+    if (!leti.length) return `<tr><td>${odhod}</td><td colspan="2" class="sivo">ni shranjenih cen za izbrane mesece</td></tr>`;
     const naj = leti.reduce((x, y) => (y.cena < x.cena ? y : x));
-    return `<tr><td>${odhod}</td><td>${naj.ocena ? "≈ " : ""}${evri(naj.cena * filtri.osebe)}</td><td>${imeMeseca(naj.kljuc)}</td></tr>`;
+    return `<tr><td><b>${odhod}</b></td><td>${naj.ocena ? "≈ " : ""}${evri(naj.cena * filtri.osebe)}</td><td>${imeMeseca(naj.kljuc)}</td></tr>`;
   }));
-  izpis.innerHTML = `<table><tr><th>Odhod</th><th>Najcenejši let</th><th>Mesec</th></tr>${vrstice.join("")}</table>`;
+  izpis.innerHTML = `<div class="tabela"><table><thead><tr><th>Odhod</th><th>Najcenejši let</th><th>Mesec</th></tr></thead>${vrstice.join("")}</table></div>`;
 }
 
 // Graf: stolpci = cena leta, črta = ocena vremena (dve osi); posodobi se ob vsakem sporočilu
 function narisiGraf(i) {
   if (typeof Chart === "undefined") return;
+  Chart.defaults.font.family = "Figtree, system-ui, sans-serif";
+  Chart.defaults.color = "#5B7282";
   const a = analize[i];
   const vrstice = [...a.vrstice.values()];
   const podatki = {
     labels: vrstice.map((v) => imeMeseca(v.kljuc).slice(0, 3)),
     datasets: [
-      { type: "bar", label: "Cena leta (€)", data: vrstice.map((v) => (v.let ? v.let.cena * filtri.osebe : null)),
-        backgroundColor: vrstice.map((v) => (a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "#0f766e" : "#9fd3cc")), yAxisID: "cena" },
+      { type: "bar", label: "Cena leta (€)", data: vrstice.map((v) => (v.let ? v.let.cena * filtri.osebe : null)), borderRadius: 4,
+        backgroundColor: vrstice.map((v) => (a.priporocilo && v.kljuc === a.priporocilo.kljuc ? "#0E7C7B" : "#A9D6D2")), yAxisID: "cena" },
       { type: "line", label: "Vreme (0–100)", data: vrstice.map((v) => (v.vreme.imaPodatek ? v.vreme.vremeOcena : null)),
-        borderColor: "#f0a830", backgroundColor: "#f0a830", yAxisID: "vreme", tension: 0.3 },
+        borderColor: "#F2B33D", backgroundColor: "#F2B33D", borderWidth: 3, pointRadius: 3, yAxisID: "vreme", tension: 0.35 },
     ],
   };
   if (a.graf) {
@@ -451,8 +699,10 @@ function narisiGraf(i) {
     data: podatki,
     options: {
       maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, boxHeight: 12 } } },
       scales: {
-        cena: { position: "left", beginAtZero: true, title: { display: true, text: "€" } },
+        x: { grid: { display: false } },
+        cena: { position: "left", beginAtZero: true, grid: { color: "#EEF4F6" }, ticks: { callback: (v) => v + " €" } },
         vreme: { position: "right", min: 0, max: 100, grid: { drawOnChartArea: false } },
       },
     },
@@ -471,12 +721,14 @@ async function naloziDestinacije() {
     if (odgovor.napaka) throw new Error(odgovor.napaka);
     const prej = izbira.value; // ohranimo izbiro po osvežitvi
     znaneDestinacije = odgovor.destinacije;
-    izbira.innerHTML = '<option value="">izberi …</option>' +
+    izbira.innerHTML = '<option value="">izberi destinacijo …</option>' +
       znaneDestinacije.map((d, i) => `<option value="${i}">${varno(d.ime)} (${varno(d.iata)})</option>`).join("");
     izbira.value = prej;
+    nastaviStanje("stanjeGrpc", true);
   } catch (napaka) {
     izbira.innerHTML = '<option value="">ni povezave</option>';
-    document.getElementById("vremeIzpis").innerHTML = `<p class="napaka">${varno(napaka.message)}</p>`;
+    document.getElementById("vremeIzpis").innerHTML = `<div class="opozorilo" style="margin-top:16px">${ikona("cloud_off")}<span>${varno(napaka.message)}</span></div>`;
+    nastaviStanje("stanjeGrpc", false);
   }
 }
 
@@ -488,27 +740,30 @@ async function prikaziVreme() {
   const d = znaneDestinacije[i];
   const minTemp = document.getElementById("minTemp").value;
   const wiki = decodeURIComponent(d.vir.split("/").pop()).replace(/_/g, " ");
-  izpis.innerHTML = '<div class="status">⏳ Sprašujem vremensko storitev …</div>';
+  izpis.innerHTML = `<div style="margin-top:16px">${nalagam("Sprašujem vremensko storitev …")}</div>`;
 
   const p = new URLSearchParams({ ime: d.ime, iata: d.iata, wiki, ...(minTemp ? { minTemp } : {}) });
   const odgovor = await (await fetch("/api/vreme?" + p)).json();
   if (odgovor.napaka || !odgovor.najdeno) {
-    izpis.innerHTML = `<p class="napaka">${varno(odgovor.napaka || odgovor.sporocilo)}</p>`;
+    izpis.innerHTML = `<div class="opozorilo" style="margin-top:16px">${ikona("error")}<span>${varno(odgovor.napaka || odgovor.sporocilo)}</span></div>`;
     return;
   }
-  const najboljsi = odgovor.najboljsi.map((m) => `${MESECI[m.mesec - 1]} (${m.temp} °C, ${m.vremeOcena}/100)`).join(", ");
+  const najboljsi = odgovor.najboljsi.length
+    ? odgovor.najboljsi.map((m) => `<div class="najlepsi-mesec"><b>${MESECI[m.mesec - 1]}</b><span class="majhno">${m.temp} °C · ${m.vremeOcena}/100</span></div>`).join("")
+    : '<span class="sivo">Noben mesec ne ustreza izbrani temperaturi.</span>';
   izpis.innerHTML = `
-    <p><b>Najlepši meseci${minTemp ? ` (vsaj ${varno(minTemp)} °C)` : ""}:</b> ${najboljsi || "noben mesec ne ustreza"}</p>
+    <h3 style="margin-top:24px">${ikona("wb_sunny")} Najlepši meseci${minTemp ? ` z vsaj ${varno(minTemp)} °C` : ""}</h3>
+    <div class="najlepsi">${najboljsi}</div>
     <div class="tabela"><table>
-      <tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Sončne ure</th><th>Vreme</th></tr>
+      <thead><tr><th>Mesec</th><th>Temp.</th><th>Deževni dnevi</th><th>Sončne ure</th><th>Ocena vremena</th></tr></thead>
       ${odgovor.meseci.map((m) => `<tr>
         <td>${MESECI[m.mesec - 1]}</td>
         <td>${m.imaPodatek ? m.temp + " °C" : "–"}</td>
         <td>${m.imaPodatek ? m.dezevniDnevi : "–"}</td>
         <td>${m.imaPodatek && m.soncneUre ? m.soncneUre : "–"}</td>
-        <td>${m.imaPodatek ? m.vremeOcena : "–"}</td></tr>`).join("")}
+        <td>${m.imaPodatek ? `<span class="ocena-trak" style="width:${m.vremeOcena * 0.8}px"></span>${m.vremeOcena}` : "–"}</td></tr>`).join("")}
     </table></div>
-    <small>Vir: <a href="${varno(odgovor.vir)}" target="_blank">Wikipedia</a> · ${varno(odgovor.sporocilo)}</small>`;
+    <p class="vir">Vir: <a href="${varno(odgovor.vir)}" target="_blank" rel="noopener">Wikipedia</a> · ${varno(odgovor.sporocilo)}</p>`;
 }
 
 // OsveziDestinacije (gRPC tok): napredek za vsako destinacijo prikažemo sproti
@@ -516,13 +771,14 @@ function osveziDestinacije() {
   const gumb = document.getElementById("osvezi");
   const izpis = document.getElementById("osveziIzpis");
   gumb.disabled = true;
-  izpis.innerHTML = '<div class="status" id="osveziStatus">⏳ Parser bere Wikipedijo …</div>';
+  izpis.innerHTML = `<div style="margin-top:20px" id="osveziStatus" class="status">${ikona("progress_activity", "vrti")}Parser bere Wikipedijo …</div>`;
   const tok = new EventSource("/api/osvezi");
 
   tok.onmessage = (dogodek) => {
     const n = JSON.parse(dogodek.data);
-    document.getElementById("osveziStatus").textContent = ` ${n.zaporednaSt} / ${n.skupaj}`;
-    
+    document.getElementById("osveziStatus").innerHTML = `${ikona("progress_activity", "vrti")}${n.zaporednaSt} / ${n.skupaj}`;
+    izpis.insertAdjacentHTML("beforeend", `<div class="napredek">${n.uspeh ? ikona("check_circle", "ok") : ikona("cancel", "ne")}
+      <b>${varno(n.ime)}</b> <span class="sivo">${varno(n.iata)}</span> <span class="sivo majhno">${varno(n.sporocilo)}</span></div>`);
   };
   const konec = (besedilo) => {
     tok.close();
@@ -530,8 +786,9 @@ function osveziDestinacije() {
     document.getElementById("osveziStatus").innerHTML = besedilo;
     naloziDestinacije();
   };
-  tok.addEventListener("napaka", (d) => konec(`<span class="napaka">${varno(JSON.parse(d.data).napaka)}</span>`));
-  tok.onerror = () => konec('<span class="napaka">Povezava prekinjena</span>');
+  tok.addEventListener("konec", () => konec(`${ikona("check_circle")}Osveževanje končano`));
+  tok.addEventListener("napaka", (d) => konec(`<span class="napaka">${ikona("error")} ${varno(JSON.parse(d.data).napaka)}</span>`));
+  tok.onerror = () => konec(`<span class="napaka">${ikona("error")} Povezava prekinjena</span>`);
 }
 
 document.getElementById("izbiraDest").onchange = prikaziVreme;
@@ -543,17 +800,17 @@ naloziDestinacije();
 
 // seznam z vodoravnimi trakovi: [{ ime, stevilo }]
 function trakovi(naslov, seznam) {
-  if (!seznam.length) return `<div><b>${naslov}</b><p class="siv">še ni podatkov</p></div>`;
+  if (!seznam.length) return `<div><h3>${naslov}</h3><p class="sivo majhno" style="margin-top:8px">Še ni podatkov.</p></div>`;
   const najvec = seznam[0].stevilo;
-  return `<div><b>${naslov}</b>${seznam.map((x) => `
-    <div class="stat-vrstica">
+  return `<div><h3>${naslov}</h3>${seznam.map((x) => `
+    <div class="trak-vrstica">
       <span class="ime" title="${varno(x.ime)}">${varno(x.ime)}</span>
       <div class="trak" style="width:${Math.max(4, (100 * x.stevilo) / najvec)}%"></div>
       <span>${x.stevilo}</span>
     </div>`).join("")}</div>`;
 }
 
-const ploscica = (vrednost, opis) => `<div class="stat-ploscica"><b>${vrednost ?? "–"}</b><span>${opis}</span></div>`;
+const stevilo = (vrednost, opis) => `<div class="stevilo"><b>${vrednost ?? "–"}</b><span>${opis}</span></div>`;
 
 function casPred(iso) {
   const min = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -571,41 +828,43 @@ async function naloziStatistiko() {
   } catch {
     return false; // spletni strežnik ne teče: pustimo zadnji prikaz
   }
+  nastaviStanje("stanjeCev", s.naVoljo);
 
   // proces ne teče: prijazno sporočilo, ostala stran deluje naprej
   if (!s.naVoljo) {
-    izpis.innerHTML = `<p class="siv">📭 Statistika trenutno ni na voljo (${varno(s.sporocilo)}).
-      Iskanje deluje normalno, aplikacija se samodejno poskuša znova povezati.</p>
-      ${s.vCakalniVrsti ? `<p class="stat-cev">V čakalni vrsti čaka ${s.vCakalniVrsti} zapisov, poslani bodo, ko se proces zažene.</p>` : ""}`;
+    izpis.innerHTML = `<div class="prazno">${ikona("query_stats")}
+      <p>Statistika trenutno ni na voljo (${varno(s.sporocilo)}).</p>
+      <p class="majhno">Iskanje deluje normalno. Aplikacija se sama poveže, ko statistični proces začne teči.</p>
+      ${s.vCakalniVrsti ? `<p class="majhno">Zapisov v čakalni vrsti: ${s.vCakalniVrsti}. Poslani bodo, ko se proces zažene.</p>` : ""}</div>`;
     return false;
   }
 
   izpis.innerHTML = `
-    <div class="stat-ploscice">
-      ${ploscica(s.steviloIskanj, "iskanj")}
-      ${ploscica(s.povprecniProracun !== null ? s.povprecniProracun + " €" : null, "povprečni proračun")}
-      ${ploscica(s.povprecnaCenaPriporocila !== null ? s.povprecnaCenaPriporocila + " €" : null, "povprečna cena priporočenega termina")}
-      ${ploscica(s.povprecniPrihranek !== null ? s.povprecniPrihranek + " €" : null, "povprečni prihranek pri letu")}
-      ${ploscica(s.delezVremePomembnejse !== null ? s.delezVremePomembnejse + " %" : null, "jim je vreme pomembnejše od cene")}
+    <div class="stevila">
+      ${stevilo(s.steviloIskanj, "iskanj")}
+      ${stevilo(s.povprecniProracun !== null ? s.povprecniProracun + " €" : null, "povprečni proračun")}
+      ${stevilo(s.povprecnaCenaPriporocila !== null ? s.povprecnaCenaPriporocila + " €" : null, "povprečna cena priporočenega termina")}
+      ${stevilo(s.povprecniPrihranek !== null ? s.povprecniPrihranek + " €" : null, "povprečni prihranek pri letu")}
+      ${stevilo(s.delezVremePomembnejse !== null ? s.delezVremePomembnejse + " %" : null, "jim je vreme pomembnejše od cene")}
     </div>
-    <div class="stat-stolpci">
+    <div class="stolpci">
       ${trakovi("Najbolj iskane destinacije", s.najboljIskaneDestinacije)}
       ${trakovi("Najpogosteje priporočeni meseci", s.priporoceniMeseci)}
       ${trakovi("Odhodna letališča", s.odhodnaLetalisca)}
     </div>
     ${s.priporoceniMeseciPoDestinacijah.length ? `
-      <p><b>Najboljši čas po destinacijah</b> (najpogosteje priporočen mesec)</p>
-      <div class="tabela"><table>
-        <tr><th>Destinacija</th><th>Mesec</th><th>Povprečna cena</th><th>Povprečni prihranek</th><th>Analiz</th></tr>
+      <h3 style="margin-top:32px">Najboljši čas po destinacijah</h3>
+      <div class="tabela" style="margin-top:8px"><table>
+        <thead><tr><th>Destinacija</th><th>Najpogosteje priporočen mesec</th><th>Povprečna cena</th><th>Povprečni prihranek</th><th>Analiz</th></tr></thead>
         ${s.priporoceniMeseciPoDestinacijah.map((d) => `<tr>
-          <td>${varno(d.destinacija)} <small>(${varno(d.iata)})</small></td><td>${d.mesec}</td>
+          <td>${varno(d.destinacija)} <span class="sivo">${varno(d.iata)}</span></td><td>${d.mesec}</td>
           <td>${evri(d.povprecnaCena)}</td><td>${evri(d.povprecniPrihranek)}</td><td>${d.steviloAnaliz}</td></tr>`).join("")}
       </table></div>` : ""}
     ${s.zadnjaIskanja.length ? `
-      <p><b>Zadnja iskanja</b></p>
-      ${s.zadnjaIskanja.map((i) => `<div class="napredek">🔎 ${varno(i.odhod)} → ${varno(i.destinacije.map((d) => d.ime).join(", "))}
-        <small class="siv">· ${varno(i.povzetek || "")} · ${casPred(i.cas || i.prejeto)}</small></div>`).join("")}` : ""}
-    <p class="stat-cev">Povezano s statističnim procesom prek poimenovane cevi.</p>`;
+      <h3 style="margin-top:32px">Zadnja iskanja</h3>
+      <ul class="zadnje">${s.zadnjaIskanja.map((i) => `<li>${ikona("search")}
+        <span><b>${varno(i.odhod)} → ${varno(i.destinacije.map((d) => d.ime).join(", "))}</b>
+        <span class="sivo majhno">${varno(i.povzetek || "")} · ${casPred(i.cas || i.prejeto)}</span></span></li>`).join("")}</ul>` : ""}`;
   return true;
 }
 
@@ -620,6 +879,12 @@ osvezujStatistiko();
 // ------------------------------------------------------------------ spremljanje cen (RabbitMQ)
 
 const mojaSpremljanja = new Map();
+
+function osveziStevec() {
+  const stevec = document.getElementById("stevecSpremljanj");
+  stevec.textContent = mojaSpremljanja.size;
+  stevec.hidden = mojaSpremljanja.size === 0;
+}
 
 // klik "Spremljaj ceno" -> strežnik objavi dogodek spremljanje.dodano na vodilo
 async function spremljajCeno(i) {
@@ -638,7 +903,8 @@ async function spremljajCeno(i) {
     }),
   });
   const s = await odgovor.json();
-  gumb.textContent = s.napaka ? "Napaka: " + s.napaka : "✓ Spremljam";
+  gumb.innerHTML = s.napaka ? `${ikona("error")}${varno(s.napaka)}` : `${ikona("notifications_active", "polna")}Spremljaš`;
+  if (!s.napaka) pokaziObvestilo(`Spremljaš ceno za ${a.destinacija.ime}, ${imeMeseca(v.kljuc)}. Najdeš jo pod Spremljanja.`, "notifications");
 }
 
 async function posljiDejanje(pot, podatki) {
@@ -648,40 +914,46 @@ const spremeniCiljno = (id, vrednost) => posljiDejanje("/api/spremljanje/ciljna"
 const odstraniSpremljanje = (id) => posljiDejanje("/api/spremljanje/odstrani", { id });
 
 function narisiSpremljanja() {
+  osveziStevec();
   const izpis = document.getElementById("spremljanja");
   // med tipkanjem ciljne cene ne rišemo znova (podatki se vseeno posodobijo, narišejo se ob izhodu iz polja)
   if (izpis.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
   if (!mojaSpremljanja.size) {
-    izpis.innerHTML = '<p class="siv">Pri priporočenem terminu klikni »🔔 Spremljaj ceno«.</p>';
+    izpis.innerHTML = `<div class="prazno">${ikona("notifications_off")}
+      <p>Ne spremljaš še nobene cene.</p>
+      <p class="majhno">Pri priporočenem terminu v Iskanju klikni »Spremljaj ceno«.</p></div>`;
     return;
   }
   izpis.innerHTML = [...mojaSpremljanja.values()].map((s) => {
     const cena = s.cena ?? s.zacetnaCena;
     const sprememba = s.sprememba
-      ? `<span class="${s.sprememba < 0 ? "padec" : "rast"}">${s.sprememba > 0 ? "+" : ""}${s.sprememba} € (${s.spremembaOdstotek > 0 ? "+" : ""}${s.spremembaOdstotek} %)</span>`
-      : (s.stanje === "spremljano" && s.najdeno ? '<span class="siv">brez spremembe</span>' : "");
+      ? `<span class="${s.sprememba < 0 ? "padec" : "rast"}">${ikona(s.sprememba < 0 ? "trending_down" : "trending_up")} ${s.sprememba > 0 ? "+" : ""}${s.sprememba} € (${s.spremembaOdstotek > 0 ? "+" : ""}${s.spremembaOdstotek} %)</span>`
+      : (s.stanje === "spremljano" && s.najdeno ? `<span class="sivo">${ikona("trending_flat")} brez spremembe</span>` : "");
     return `
       <div class="spremljanje ${s.podCiljno ? "pod-ciljno" : ""}">
         <div>
-          <b>${varno(s.destinacija)}</b> · ${imeMeseca(s.kljuc)} · iz ${varno(s.odhod)} · ${s.osebe} os., ${s.noci} noči<br>
-          let ${s.ocena ? "≈ " : ""}<b>${evri(cena)}</b> ${sprememba}
-          ${s.podCiljno ? " · 🎉 pod ciljno ceno" : ""}
-          ${s.najdeno === false ? `<br><span class="opozorilo">${varno(s.sporocilo)}</span>` : ""}
+          <h3>${varno(s.destinacija)}, ${imeMeseca(s.kljuc)}</h3>
+          <span class="sivo majhno">iz ${varno(s.odhod)} · ${s.osebe} ${s.osebe === 1 ? "oseba" : "osebi/e"} · ${s.noci} noči</span>
+          <div style="margin-top:6px"><span class="spremljanje-cena">${s.ocena ? "≈ " : ""}${evri(cena)}</span> ${sprememba}
+            ${s.podCiljno ? `<span class="cilj-dosezen">${ikona("celebration")} pod ciljno ceno</span>` : ""}</div>
+          ${s.najdeno === false ? `<div class="opozorilo" style="margin:8px 0 0">${ikona("warning")}<span>${varno(s.sporocilo)}</span></div>` : ""}
         </div>
-        <button class="gumb-sekundarni" onclick="odstraniSpremljanje('${s.id}')">Odstrani</button>
+        <button class="gumb tih" onclick="odstraniSpremljanje('${s.id}')" aria-label="Odstrani spremljanje" title="Odstrani spremljanje">${ikona("delete")}</button>
         <div class="dejanja">
-          ciljna cena <input type="number" value="${s.ciljnaCena ?? ""}" onchange="spremeniCiljno('${s.id}', this.value)" onblur="setTimeout(narisiSpremljanja)"> €
-          · ${varno(s.stanje || "")}${s.preverjeno ? ` · preverjeno ${new Date(s.preverjeno).toLocaleTimeString("sl-SI")}` : ""}
+          <label>Obvesti me pod <input type="number" value="${s.ciljnaCena ?? ""}" onchange="spremeniCiljno('${s.id}', this.value)" onblur="setTimeout(narisiSpremljanja)"> €</label>
+          <span>${varno(s.stanje || "")}${s.preverjeno ? `, preverjeno ob ${new Date(s.preverjeno).toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" })}` : ""}</span>
         </div>
       </div>`;
   }).join("");
 }
 
-function pokaziObvestilo(besedilo, dobro) {
+function pokaziObvestilo(besedilo, ime = "notifications", dobro = false) {
   const el = document.createElement("div");
   el.className = "obvestilo" + (dobro ? " dobro" : "");
-  el.textContent = besedilo;
-  document.getElementById("obvestila").appendChild(el);
+  el.innerHTML = `${ikona(ime)}<span>${varno(besedilo)}</span>`;
+  const seznam = document.getElementById("obvestila");
+  seznam.appendChild(el);
+  while (seznam.children.length > 3) seznam.firstElementChild.remove(); // največ tri hkrati
   setTimeout(() => el.remove(), 6000);
 }
 
@@ -694,23 +966,30 @@ obvestila.onmessage = (dogodek) => {
     for (const s of m.spremljanja) mojaSpremljanja.set(s.id, s);
   }
   if (m.tip === "stanje" || m.tip === "vodilo") {
+    nastaviStanje("stanjeRabbit", m.vodilo.povezan);
     document.getElementById("stanjeVodila").innerHTML = m.vodilo.povezan
-      ? "Povezano z dogodkovnim vodilom (RabbitMQ)."
-      : `RabbitMQ trenutno ni dosegljiv. Iskanje deluje normalno, aplikacija se samodejno poskuša znova povezati.
-         ${m.vodilo.vMedpomnilniku ? `Dogodkov v čakanju: ${m.vodilo.vMedpomnilniku}.` : ""}`;
+      ? `${ikona("hub")}Povezano z dogodkovnim vodilom (RabbitMQ). Nove cene se prikažejo same.`
+      : `<span class="napaka">${ikona("cloud_off")} RabbitMQ trenutno ni dosegljiv.</span>
+         <span class="sivo">Iskanje deluje normalno, aplikacija se sama poveže znova.${m.vodilo.vMedpomnilniku ? ` Dogodkov v čakanju: ${m.vodilo.vMedpomnilniku}.` : ""}</span>`;
   }
+  if (m.tip === "cena") m.prej = mojaSpremljanja.get(m.spremljanje.id); // za primerjavo: je bila cena že prej pod ciljno?
   if (m.tip === "spremljanje" || m.tip === "cena") mojaSpremljanja.set(m.spremljanje.id, m.spremljanje);
   if (m.tip === "odstranjeno") mojaSpremljanja.delete(m.id);
 
   if (m.tip === "cena") {
     const s = m.spremljanje;
-    if (!s.najdeno) pokaziObvestilo(`${s.destinacija}: ${s.sporocilo}`);
-    else if (s.podCiljno) pokaziObvestilo(`🎉 ${s.destinacija} (${imeMeseca(s.kljuc)}): let ${s.cena} € je pod ciljno ceno ${s.ciljnaCena} €!`, true);
-    else pokaziObvestilo(`${s.destinacija} (${imeMeseca(s.kljuc)}): cena preverjena, ${s.cena} €` +
-      (s.sprememba ? ` (${s.sprememba > 0 ? "+" : ""}${s.sprememba} €)` : ", brez spremembe"));
+    if (!s.najdeno) pokaziObvestilo(`${s.destinacija}: ${s.sporocilo}`, "warning");
+    else if (s.podCiljno && (s.sprememba || s.steviloPreverjanj === 1 || !m.prej?.podCiljno))
+      pokaziObvestilo(`${s.destinacija}, ${imeMeseca(s.kljuc)}: let ${s.cena} € je pod ciljno ceno ${s.ciljnaCena} €.`, "celebration", true);
+    else if (s.sprememba)
+      pokaziObvestilo(`${s.destinacija}, ${imeMeseca(s.kljuc)}: cena ${s.sprememba < 0 ? "padla" : "zrasla"} na ${s.cena} € (${s.sprememba > 0 ? "+" : ""}${s.sprememba} €).`,
+        s.sprememba < 0 ? "trending_down" : "trending_up");
+    // preverjanje brez spremembe ne prikaže obvestila, posodobi se samo seznam
   }
   narisiSpremljanja();
 };
+
+odpriZavihek(location.hash.slice(1) || "iskanje");
 </script>
 </body>
 </html>
