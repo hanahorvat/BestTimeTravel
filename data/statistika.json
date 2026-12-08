@@ -32,6 +32,39 @@
       "minTemp": 24,
       "utezVreme": 0.2,
       "prejeto": "2026-12-08T08:24:42.434Z"
+    },
+    {
+      "cas": "2026-12-08T08:35:14.114Z",
+      "povzetek": "Iskanje najcenejših letov iz Londona (LHR) na topla morja (min. 24 °C) v jeseni 2027 (september, oktober, november), predlagam Teneriffo, Antaljo in Larnako.",
+      "odhod": "LHR",
+      "destinacije": [
+        {
+          "ime": "Teneriffa",
+          "iata": "TFS",
+          "drzavaKoda": "ES"
+        },
+        {
+          "ime": "Antalja",
+          "iata": "AYT",
+          "drzavaKoda": "TR"
+        },
+        {
+          "ime": "Larnaka",
+          "iata": "LCA",
+          "drzavaKoda": "CY"
+        }
+      ],
+      "meseci": [
+        9,
+        10,
+        11
+      ],
+      "noci": 7,
+      "osebe": 1,
+      "maxCena": null,
+      "minTemp": 24,
+      "utezVreme": 0.2,
+      "prejeto": "2026-12-08T08:35:14.114Z"
     }
   ],
   "priporocila": [
@@ -52,6 +85,60 @@
       "vremeOcena": 100,
       "tocke": 100,
       "prejeto": "2026-12-08T08:24:50.758Z"
+    },
+    {
+      "cas": "2026-12-08T08:35:20.978Z",
+      "ime": "Larnaka",
+      "iata": "LCA",
+      "odhod": "LHR",
+      "kljuc": "2027-11",
+      "mesec": 11,
+      "osebe": 1,
+      "noci": 7,
+      "cenaLeta": 218,
+      "cenaHotela": 273,
+      "skupaj": 491,
+      "prihranek": 0,
+      "temp": 23.3,
+      "vremeOcena": 97,
+      "tocke": 99,
+      "prejeto": "2026-12-08T08:35:20.979Z"
+    },
+    {
+      "cas": "2026-12-08T08:35:21.148Z",
+      "ime": "Teneriffa",
+      "iata": "TFS",
+      "odhod": "LHR",
+      "kljuc": "2027-09",
+      "mesec": 9,
+      "osebe": 1,
+      "noci": 7,
+      "cenaLeta": 218,
+      "cenaHotela": 827,
+      "skupaj": 1045,
+      "prihranek": 60,
+      "temp": 28.6,
+      "vremeOcena": 100,
+      "tocke": 100,
+      "prejeto": "2026-12-08T08:35:21.151Z"
+    },
+    {
+      "cas": "2026-12-08T08:35:26.979Z",
+      "ime": "Antalja",
+      "iata": "AYT",
+      "odhod": "LHR",
+      "kljuc": "2027-09",
+      "mesec": 9,
+      "osebe": 1,
+      "noci": 7,
+      "cenaLeta": 343,
+      "cenaHotela": 314,
+      "skupaj": 657,
+      "prihranek": 583,
+      "temp": 31.7,
+      "vremeOcena": 100,
+      "tocke": 100,
+      "prejeto": "2026-12-08T08:35:26.979Z"
     }
   ]
 }

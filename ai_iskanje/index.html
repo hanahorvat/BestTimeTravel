@@ -48,6 +48,19 @@
     .stat-vrstica .trak { height: 10px; background: #9fd3cc; border-radius: 5px; }
     .stat-vrstica .ime { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .stat-cev { font-size: 13px; color: #666; }
+    .spremljanje { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
+                   border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .spremljanje.pod-ciljno { border-color: #0f766e; background: #f0faf8; }
+    .spremljanje .dejanja { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #666; }
+    .spremljanje input { width: 80px; font: inherit; padding: 4px; border: 1px solid #ccc; border-radius: 6px; }
+    .spremljanje button { margin-top: 0; }
+    .padec { color: #0f766e; font-weight: 600; }
+    .rast { color: #c0392b; font-weight: 600; }
+    #obvestila { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px;
+                 max-width: min(360px, calc(100vw - 32px)); z-index: 10; }
+    .obvestilo { background: #1d2433; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+                 box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .obvestilo.dobro { background: #0f766e; }
     .gumb-sekundarni { background: #e7f2f1; color: #0f766e; padding: 6px 12px; font-size: 14px; }
   </style>
 </head>
@@ -174,6 +187,12 @@ c-4 78 -12 135 -23 164 -9 24 -17 54 -17 67 l0 24 -316 0 -317 0 7 -46z"/>
   <div id="izpis"></div>
 
   <div class="okvir">
+    <h2>Moja spremljanja cen <small>(dogodkovno vodilo RabbitMQ)</small></h2>
+    <div id="stanjeVodila" class="stat-cev">⏳ Povezujem …</div>
+    <div id="spremljanja"><p class="siv">Pri priporočenem terminu klikni »🔔 Spremljaj ceno«.</p></div>
+  </div>
+
+  <div class="okvir">
     <h2>Vreme po destinacijah <small>(gRPC storitev v Pythonu)</small></h2>
     <div class="vrstica">
       <label>Destinacija <select id="izbiraDest"><option value="">nalagam …</option></select></label>
@@ -189,6 +208,7 @@ c-4 78 -12 135 -23 164 -9 24 -17 54 -17 67 l0 24 -316 0 -317 0 7 -46z"/>
     <div id="statistika"><div class="status">⏳ Nalagam statistiko …</div></div>
   </div>
 </main>
+<div id="obvestila"></div>
 
 <script>
 const MESECI = ["januar", "februar", "marec", "april", "maj", "junij",
@@ -363,6 +383,7 @@ function narisiPriporocilo(i) {
       🌡️ ${v.vreme.imaPodatek ? v.vreme.temp + " °C · vreme " + v.vreme.vremeOcena + "/100" : "ni podatka o vremenu"}<br>
       <span class="cena">Skupaj ${evri(v.skupaj)}</span>
       ${a.priporocilo.prihranek > 0 ? `<div>Prihranek pri letu v primerjavi z najdražjim mesecem: <b>${evri(a.priporocilo.prihranek)}</b></div>` : ""}
+      <div><button class="gumb-sekundarni" id="spremljaj${i}" onclick="spremljajCeno(${i})">🔔 Spremljaj ceno</button></div>
     </div>`;
 }
 
@@ -595,6 +616,101 @@ async function osvezujStatistiko() {
   setTimeout(osvezujStatistiko, naVoljo ? 30000 : 5000);
 }
 osvezujStatistiko();
+
+// ------------------------------------------------------------------ spremljanje cen (RabbitMQ)
+
+const mojaSpremljanja = new Map();
+
+// klik "Spremljaj ceno" -> strežnik objavi dogodek spremljanje.dodano na vodilo
+async function spremljajCeno(i) {
+  const a = analize[i];
+  const v = a.vrstice.get(a.priporocilo.kljuc);
+  const cena = Math.round(v.let.cena * filtri.osebe);
+  const gumb = document.getElementById("spremljaj" + i);
+  gumb.disabled = true;
+  const odgovor = await fetch("/api/spremljanje", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      destinacija: a.destinacija.ime, iata: a.destinacija.iata, odhod: filtri.odhod,
+      kljuc: v.kljuc, noci: filtri.noci, osebe: filtri.osebe,
+      cena, ciljnaCena: Math.round(cena * 0.9),          // privzeto: obvesti me, ko pade za 10 %
+    }),
+  });
+  const s = await odgovor.json();
+  gumb.textContent = s.napaka ? "Napaka: " + s.napaka : "✓ Spremljam";
+}
+
+async function posljiDejanje(pot, podatki) {
+  await fetch(pot, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(podatki) });
+}
+const spremeniCiljno = (id, vrednost) => posljiDejanje("/api/spremljanje/ciljna", { id, ciljnaCena: Number(vrednost) });
+const odstraniSpremljanje = (id) => posljiDejanje("/api/spremljanje/odstrani", { id });
+
+function narisiSpremljanja() {
+  const izpis = document.getElementById("spremljanja");
+  // med tipkanjem ciljne cene ne rišemo znova (podatki se vseeno posodobijo, narišejo se ob izhodu iz polja)
+  if (izpis.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  if (!mojaSpremljanja.size) {
+    izpis.innerHTML = '<p class="siv">Pri priporočenem terminu klikni »🔔 Spremljaj ceno«.</p>';
+    return;
+  }
+  izpis.innerHTML = [...mojaSpremljanja.values()].map((s) => {
+    const cena = s.cena ?? s.zacetnaCena;
+    const sprememba = s.sprememba
+      ? `<span class="${s.sprememba < 0 ? "padec" : "rast"}">${s.sprememba > 0 ? "+" : ""}${s.sprememba} € (${s.spremembaOdstotek > 0 ? "+" : ""}${s.spremembaOdstotek} %)</span>`
+      : (s.stanje === "spremljano" && s.najdeno ? '<span class="siv">brez spremembe</span>' : "");
+    return `
+      <div class="spremljanje ${s.podCiljno ? "pod-ciljno" : ""}">
+        <div>
+          <b>${varno(s.destinacija)}</b> · ${imeMeseca(s.kljuc)} · iz ${varno(s.odhod)} · ${s.osebe} os., ${s.noci} noči<br>
+          let ${s.ocena ? "≈ " : ""}<b>${evri(cena)}</b> ${sprememba}
+          ${s.podCiljno ? " · 🎉 pod ciljno ceno" : ""}
+          ${s.najdeno === false ? `<br><span class="opozorilo">${varno(s.sporocilo)}</span>` : ""}
+        </div>
+        <button class="gumb-sekundarni" onclick="odstraniSpremljanje('${s.id}')">Odstrani</button>
+        <div class="dejanja">
+          ciljna cena <input type="number" value="${s.ciljnaCena ?? ""}" onchange="spremeniCiljno('${s.id}', this.value)" onblur="setTimeout(narisiSpremljanja)"> €
+          · ${varno(s.stanje || "")}${s.preverjeno ? ` · preverjeno ${new Date(s.preverjeno).toLocaleTimeString("sl-SI")}` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function pokaziObvestilo(besedilo, dobro) {
+  const el = document.createElement("div");
+  el.className = "obvestilo" + (dobro ? " dobro" : "");
+  el.textContent = besedilo;
+  document.getElementById("obvestila").appendChild(el);
+  setTimeout(() => el.remove(), 6000);
+}
+
+// stalna povezava s strežnikom: dogodki z vodila pridejo brez osveževanja strani
+const obvestila = new EventSource("/api/obvestila");
+obvestila.onmessage = (dogodek) => {
+  const m = JSON.parse(dogodek.data);
+  if (m.tip === "stanje") {
+    mojaSpremljanja.clear();
+    for (const s of m.spremljanja) mojaSpremljanja.set(s.id, s);
+  }
+  if (m.tip === "stanje" || m.tip === "vodilo") {
+    document.getElementById("stanjeVodila").innerHTML = m.vodilo.povezan
+      ? "Povezano z dogodkovnim vodilom (RabbitMQ)."
+      : `RabbitMQ trenutno ni dosegljiv. Iskanje deluje normalno, aplikacija se samodejno poskuša znova povezati.
+         ${m.vodilo.vMedpomnilniku ? `Dogodkov v čakanju: ${m.vodilo.vMedpomnilniku}.` : ""}`;
+  }
+  if (m.tip === "spremljanje" || m.tip === "cena") mojaSpremljanja.set(m.spremljanje.id, m.spremljanje);
+  if (m.tip === "odstranjeno") mojaSpremljanja.delete(m.id);
+
+  if (m.tip === "cena") {
+    const s = m.spremljanje;
+    if (!s.najdeno) pokaziObvestilo(`${s.destinacija}: ${s.sporocilo}`);
+    else if (s.podCiljno) pokaziObvestilo(`🎉 ${s.destinacija} (${imeMeseca(s.kljuc)}): let ${s.cena} € je pod ciljno ceno ${s.ciljnaCena} €!`, true);
+    else pokaziObvestilo(`${s.destinacija} (${imeMeseca(s.kljuc)}): cena preverjena, ${s.cena} €` +
+      (s.sprememba ? ` (${s.sprememba > 0 ? "+" : ""}${s.sprememba} €)` : ", brez spremembe"));
+  }
+  narisiSpremljanja();
+};
 </script>
 </body>
 </html>

@@ -5,6 +5,8 @@ const IskalniFiltri = require("./iskalniFiltri");
 const vreme = require("./vreme"); // gRPC odjemalec (Python)
 const { analiziraj, vremeZaDestinacijo, letiZaRelacijo, najcenejsiHotel } = require("./analiza");
 const cev = require("./cev"); // poimenovana cev do statističnega procesa
+const crypto = require("crypto");
+const { Vodilo } = require("../dogodki/vodilo"); // dogodkovno vodilo (RabbitMQ)
 
 const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
@@ -48,7 +50,7 @@ Pravila:
 
 // En klic OpenRouter; vrne { ok, besedilo } ali { ok: false, napaka }
 async function klicOpenRouter(model, sporocila, zahtevajJson) {
-  let odgovor;
+  let odgovor, podatki;
   try {
     odgovor = await fetch(API_URL, {
       method: "POST",
@@ -65,13 +67,15 @@ async function klicOpenRouter(model, sporocila, zahtevajJson) {
         ...(zahtevajJson ? { response_format: { type: "json_object" } } : {}), // da vrne json
       }),
     });
+    // OpenRouter glave pošlje takoj, vsebino pa šele, ko model konča,
+    // zato je branje vsebine tudi znotraj časovne omejitve (in try/catch)
+    podatki = await odgovor.json();
   } catch (napaka) {
     if (napaka.name === "TimeoutError") {
       return { ok: false, napaka: `Model se ni odzval v ${CASOVNA_OMEJITEV_AI_MS / 1000} s (brezplačni model je verjetno preobremenjen).` };
     }
-    return { ok: false, napaka: "OpenRouter ni dosegljiv: " + napaka.message };
+    return { ok: false, napaka: "OpenRouter ni dosegljiv ali je vrnil neveljaven odgovor: " + napaka.message };
   }
-  const podatki = await odgovor.json();
 
   if (!odgovor.ok || podatki.error) {
     // OpenRouter podrobnosti napake ponudnika pošlje v error.metadata
@@ -213,6 +217,89 @@ function posredujOsvezevanje(odgovor) {
   odgovor.on("close", () => grpcTok.cancel()); // brskalnik je zaprl povezavo
 }
 
+//------------------------------------dogodkovno vodilo (RabbitMQ)
+
+const vodilo = new Vodilo("spletna aplikacija");
+const spremljanja = new Map();  // trenutno stanje spremljanj, kot ga sestavimo iz dogodkov
+const brskalniki = new Set();   // odprte SSE povezave (/api/obvestila)
+
+// pošlje sporočilo vsem odprtim zavihkom brskalnika
+function obvestiBrskalnike(sporocilo) {
+  for (const odgovor of brskalniki) odgovor.write(`data: ${JSON.stringify(sporocilo)}\n\n`);
+}
+
+// prejemnik dogodkov iz vrste "obvestila": posodobi stanje in takoj obvesti brskalnike
+async function obdelajObvestilo(kljuc, podatki) {
+  if (kljuc === "spremljanje.dodano") {
+    const s = spremljanja.get(podatki.id) || { ...podatki };
+    s.stanje = "čaka na nadzornika";   // dogodek je prišel skozi vodilo
+    spremljanja.set(podatki.id, s);
+    obvestiBrskalnike({ tip: "spremljanje", spremljanje: s });
+
+  } else if (kljuc === "spremljanje.posodobljeno") {
+    const s = spremljanja.get(podatki.id);
+    if (s) {
+      s.ciljnaCena = podatki.ciljnaCena;
+      obvestiBrskalnike({ tip: "spremljanje", spremljanje: s });
+    }
+
+  } else if (kljuc === "spremljanje.odstranjeno") {
+    spremljanja.delete(podatki.id);
+    obvestiBrskalnike({ tip: "odstranjeno", id: podatki.id });
+
+  } else if (kljuc === "cena.preverjena") {
+    // rezultat cenovnega nadzornika (ustvari spremljanje, če ga po ponovnem zagonu še ni)
+    const s = { ...(spremljanja.get(podatki.id) || {}), ...podatki, stanje: "spremljano" };
+    spremljanja.set(podatki.id, s);
+    obvestiBrskalnike({ tip: "cena", spremljanje: s });
+  }
+}
+
+// ob spremembi povezave z RabbitMQ obvestimo brskalnike
+let zadnjeStanjeVodila = "";
+setInterval(() => {
+  const stanje = JSON.stringify(vodilo.stanje());
+  if (stanje !== zadnjeStanjeVodila) {
+    zadnjeStanjeVodila = stanje;
+    obvestiBrskalnike({ tip: "vodilo", vodilo: vodilo.stanje() });
+  }
+}, 1000);
+
+// občasni komentar ohranja SSE povezave odprte
+setInterval(() => { for (const odgovor of brskalniki) odgovor.write(": ping\n\n"); }, 25000);
+
+vodilo.naroci("obvestila", obdelajObvestilo, 10).then(() => vodilo.povezi());
+
+async function preberiTelo(zahteva) {
+  let telo = "";
+  for await (const kos of zahteva) telo += kos;
+  return JSON.parse(telo || "{}");
+}
+
+// klik "Spremljaj ceno" -> dogodek spremljanje.dodano
+function dodajSpremljanje(p) {
+  for (const polje of ["destinacija", "iata", "odhod", "kljuc"]) {
+    if (typeof p[polje] !== "string" || !p[polje]) throw new Error("Manjka podatek: " + polje);
+  }
+  const spremljanje = {
+    id: crypto.randomUUID(),
+    destinacija: p.destinacija,
+    iata: p.iata.toUpperCase(),
+    odhod: p.odhod.toUpperCase(),
+    kljuc: p.kljuc,                          // mesec, npr. "2027-03"
+    noci: Number(p.noci) || 7,
+    osebe: Number(p.osebe) || 1,
+    zacetnaCena: Math.round(Number(p.cena)) || null,   // cena leta za vse osebe ob kliku
+    ciljnaCena: Math.round(Number(p.ciljnaCena)) || null,
+    dodano: new Date().toISOString(),
+  };
+  const poslano = vodilo.objavi("spremljanje.dodano", spremljanje);
+  spremljanje.stanje = poslano ? "poslano na vodilo" : "čaka na RabbitMQ";
+  spremljanja.set(spremljanje.id, spremljanje);
+  obvestiBrskalnike({ tip: "spremljanje", spremljanje });
+  return spremljanje;
+}
+
 function posljiJson(odgovor, status, podatki) {
   odgovor.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   odgovor.end(JSON.stringify(podatki));
@@ -277,6 +364,29 @@ const streznik = http.createServer(async (zahteva, odgovor) => {
 
     } else if (url.pathname === "/api/osvezi") {
       posredujOsvezevanje(odgovor);
+
+    //------------------------------ dogodkovno vodilo (RabbitMQ)
+    } else if (zahteva.method === "POST" && url.pathname === "/api/spremljanje") {
+      posljiJson(odgovor, 202, dodajSpremljanje(await preberiTelo(zahteva)));
+
+    } else if (zahteva.method === "POST" && url.pathname === "/api/spremljanje/ciljna") {
+      const { id, ciljnaCena } = await preberiTelo(zahteva);
+      vodilo.objavi("spremljanje.posodobljeno", { id, ciljnaCena: Math.round(Number(ciljnaCena)) });
+      posljiJson(odgovor, 202, { ok: true });
+
+    } else if (zahteva.method === "POST" && url.pathname === "/api/spremljanje/odstrani") {
+      const { id } = await preberiTelo(zahteva);
+      vodilo.objavi("spremljanje.odstranjeno", { id });
+      spremljanja.delete(id);
+      obvestiBrskalnike({ tip: "odstranjeno", id });
+      posljiJson(odgovor, 202, { ok: true });
+
+    } else if (url.pathname === "/api/obvestila") {
+      // stalna povezava (SSE): obvestila pridejo brez osveževanja strani
+      odgovor.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", Connection: "keep-alive" });
+      odgovor.write(`data: ${JSON.stringify({ tip: "stanje", spremljanja: [...spremljanja.values()], vodilo: vodilo.stanje() })}\n\n`);
+      brskalniki.add(odgovor);
+      odgovor.on("close", () => brskalniki.delete(odgovor));
 
     //------------------------------ statistika (poimenovana cev)
     } else if (url.pathname === "/api/statistika") {
