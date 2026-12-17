@@ -1,78 +1,262 @@
 # BestTimeTravel
-Best Time Travel, popotnikom identificira optimalno časovno okno za potovanje na izbrano destinacijo. Sistem združuje analizo vremenskih pogojev in celotnih stroškov (let + namestitev) ter poišče t.i. ramensko sezono (*shoulder season*), ko je vreme še odlično, cene pa so občutno nižje kot v vrhuncu sezone.
+
+**Best Time Travel** popotnikom poišče optimalno časovno okno za potovanje na izbrano destinacijo. Sistem združuje analizo vremenskih pogojev in celotnih stroškov (let + namestitev) ter poišče t. i. **ramensko sezono** (*shoulder season*), ko je vreme še odlično, cene pa so občutno nižje kot v vrhuncu sezone.
+
+Uporabnik v naravnem jeziku opiše, kaj si želi (npr. *»toplo morje, junij ali september, do 700 € za dva«*), AI iz opisa sestavi iskalne filtre, aplikacija pa za predlagane destinacije združi podnebne podatke (Wikipedija), cene letov (Travelpayouts) in hotelov (LiteAPI) ter priporoči najboljše mesece.
+
+---
+
+## Arhitektura
+
+```text
+                    ┌──────────────────────────────┐
+   brskalnik  ───►  │  ai_iskanje/server.js :5002  │  ── HTTPS ──►  OpenRouter (LLM)
+   (index.html)     │  spletna aplikacija (Node)   │  ── HTTPS ──►  Travelpayouts, LiteAPI
+       ▲            └──┬──────────┬─────────────┬──┘
+       │ SSE           │ gRPC     │ poimenovana │ RabbitMQ
+       │               ▼          │ cev         ▼
+       │   parser/vreme_streznik.py│      exchange "btt.dogodki"
+       │   (Python, :50051)        ▼             │
+       │   └─ parser.py ─► Wikipedija  cevi/statistika.js    ▼
+       │                                  dogodki/cenovni_nadzornik.js
+       └──────────── obvestila o cenah ◄──────────┘
+```
+
+| Komponenta | Jezik | Komunikacija | Opis |
+|---|---|---|---|
+| `ai_iskanje/` | Node.js | HTTP, SSE | spletna aplikacija z AI iskanjem, analizo, spremljanji in statistiko |
+| `parser/` | Python | gRPC (`:50051`) | razčlenjevalnik podnebnih tabel z Wikipedije in vremenska gRPC storitev |
+| `cevi/` | Node.js | poimenovana cev | statistični proces (beleži iskanja in priporočila) |
+| `dogodki/` | Node.js | RabbitMQ | dogodkovno vodilo in cenovni nadzornik |
+| `odprti_podatki/` | Node.js | HTTP (`:5001`) | prikaz odprtih podatkov SURS (PC-Axis) o turizmu v Sloveniji |
+| `app.py` | Python | – | prva naloga: filtriranje ponudb iz XML datotek |
+
+---
 
 ## Struktura projekta
+
 ```text
 .
-├── app.py
+├── ai_iskanje/              # glavna spletna aplikacija
+│   ├── server.js            #   HTTP strežnik, AI iskanje, SSE, API poti
+│   ├── analiza.js           #   sprotna analiza destinacij (vreme + cene)
+│   ├── iskalniFiltri.js     #   razreda IskalniFiltri in Destinacija
+│   ├── ponudbe.js           #   Travelpayouts (leti) in LiteAPI (hoteli)
+│   ├── vreme.js             #   gRPC odjemalec do Python strežnika
+│   ├── cev.js               #   odjemalec poimenovane cevi
+│   ├── index.html           #   uporabniški vmesnik
+│   └── .env                 #   API ključi (ni v repozitoriju)
+├── parser/                  # parser + gRPC strežnik (glej parser/README.md)
+│   ├── parser.py
+│   ├── vreme.proto
+│   ├── vreme_streznik.py
+│   ├── vreme_pb2.py, vreme_pb2_grpc.py
+│   └── requirements.txt
+├── cevi/
+│   ├── pot.js               #   pot cevi (Windows / macOS / Linux)
+│   └── statistika.js        #   statistični proces
+├── dogodki/
+│   ├── vodilo.js            #   razred Vodilo (RabbitMQ)
+│   └── cenovni_nadzornik.js #   mikrostoritev za spremljanje cen
+├── odprti_podatki/
+│   ├── server.js            #   prenos in razčlenjevanje PC-Axis
+│   ├── index.html
+│   └── 2164466S.px          #   rezervna kopija podatkov SURS
 ├── data/
-│   ├── destinacije.xml
-│   ├── vremenski_profili.xml
-│   └── ponudbe.xml
-├── filtrirano.json
-├── filtrirano.xml
+│   ├── climate_data_parser.json
+│   ├── statistika.json
+│   ├── destinacije.xml, vremenski_profili.xml, ponudbe.xml
+├── app.py
+├── filtrirano.json, filtrirano.xml
+├── package.json
 └── README.md
 ```
 
+---
 
-## Podatkovni model in XML entitete
-V mapi data/ se nahajajo tri med seboj povezane XML datoteke (vsaka vsebuje 10 zapisov):
-- destinacije.xml (Glavna entiteta): 
-    - Vsebuje kraje, države, IATA kode letališč in regije. 
-    - Primarni identifikator: atribut id (npr. DEST01). 
-- vremenski_profili.xml (Podnebni podatki):
-    - Vsebuje analizo vremenskih pogojev po mesecih (temperature, deževni dnevi, ocena vremena od 0 do 100).
-    - Datumsko polje: <datumZajema> v formatu YYYY-MM-DD. 
-    - Manjkajoči/prazni podatki: prazne značke <opozorilo></opozorilo> pri destinacijah brez posebnosti.
-    - Povezava: atribut destinacijaId, ki se sklicuje na id v destinacije.xml.
-- ponudbe.xml (Cenovni podatki):
-    - Vsebuje cene letov in hotelov v EUR ter število nočitev.
-    - Datumsko polje: <datumOdhoda> v formatu YYYY-MM-DD.
-    - Manjkajoči/prazni podatki: neobvezne/prazne opombe <opomba></opomba>.
-    - Povezava: atribut destinacijaId, ki se sklicuje na id v destinacije.xml.
-    
-## Delovanje aplikacije
-Aplikacija je napisana v jeziku Python 3 (brez zunanjih odvisnosti, uporablja vgrajeni knjižnici xml.etree.ElementTree in json) in izvaja naslednje korake:
-- Branje in deserializacija: Naloži vse tri XML datoteke in pretvori XML elemente v Python objekte (Destinacija, VremenskiProfil, Ponudba).
-- Povezovanje podatkov: Združi podatke prek atributa destinacijaId v enovite zapise.
-- Filtriranje ("Sweet Spot" kriterij): Vpraša za user imput
-    - Ocena vremena $\ge 85 / 100$ (ugodno, sončno vreme),
-    - Skupna cena leta in hotela $\le 650\text{ EUR}$,
-    - Datum odhoda po 2026-05-01.
-- Izpis v konzolo: Filtrirane rezultate formatira in izpiše v obliki pregledne tabele.
-- Izvoz podatkov: Shrani filtrirane rezultate v strukturirano datoteko filtrirano.json.Shrani filtrirane rezultate v novo strukturirano datoteko filtrirano.xml.
+## Funkcionalnosti
 
+- **AI iskanje:** opis v naravnem jeziku → LLM (OpenRouter, brezplačni modeli) vrne JSON, ki se pretvori v objekt `IskalniFiltri` in seznam predlaganih destinacij. Če glavni model ne odgovori v 45 s, se uporabi rezervni `openrouter/free`.
+- **Sprotna analiza:** rezultati za vsako destinacijo prihajajo v brskalnik postopoma prek **Server-Sent Events** (`/api/analiza`).
+- **Vreme (gRPC):** podnebni podatki po mesecih iz Python strežnika; lasten zavihek za pregled destinacij in najboljših mesecev ter osvežitev podatkov z Wikipedije (pretakanje napredka).
+- **Spremljanja cen:** uporabnik doda destinacijo in ciljno ceno; cenovni nadzornik periodično preverja cene in obvesti uporabnika, ko se cena spremeni ali pade pod ciljno.
+- **Statistika:** najpogostejša iskanja, destinacije in meseci, ki jih hrani ločen proces prek poimenovane cevi.
+- **Odprti podatki:** prihodi in prenočitve turistov po občinah (SURS, format PC-Axis).
 
-## Navodila za zagon
-Za zagon potrebujete le nameščen Python 3.
+---
 
-V korenski mapi projekta zaženite:
+## Namestitev
 
-### macOS / Linux:
-python3 app.py
+Potrebno: **Node.js 20+**, **Python 3.10+**, **Docker** (za RabbitMQ).
 
-### Windows:
-python app.py
+```bash
+git clone https://github.com/hanahorvat/BestTimeTravel.git
+cd BestTimeTravel
 
+# Node odvisnosti (@grpc/grpc-js, @grpc/proto-loader, amqplib)
+npm install
 
-## Primer izpisa v konzoli
-
-```text
-Rezultati filtriranja
-============================================================================================
-ID      | Destinacija    | Datum odhoda | Ocena vremena | Cena let+hotel  | Opomba         
---------------------------------------------------------------------------------------------
-PON02   | Algarve (Portugalska) | 2026-06-08   | 95/100        | 610.0 €         | /              
-PON03   | Kreta (Grcija) | 2026-09-10   | 90/100        | 510.0 €         | Zajtrk vkljucen
-PON06   | Krf (Grcija)   | 2026-05-20   | 86/100        | 400.0 €         | Last minute cena
-PON07   | Majorka (Spanija) | 2026-06-02   | 94/100        | 635.0 €         | /              
-PON09   | Dubrovnik (Hrvaska) | 2026-05-25   | 85/100        | 435.0 €         | /              
-============================================================================================
-
-filtrirano.json
-filtrirano.xml
+# Python odvisnosti za parser in gRPC strežnik
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r parser/requirements.txt
 ```
 
-Po zagonu se v korenski mapi ustvarita:
-- filtrirano.json: Seznam JSON objektov z vsemi združenimi atributi filtriranih ponudb.
-- filtrirano.xml: XML dokument s korenskim elementom <filtriranePonudbe> in podznačkami <priporocilo>.
+### API ključi
+
+V mapi `ai_iskanje/` ustvari datoteko `.env` (je v `.gitignore` in se ne objavlja):
+
+```env
+OPENROUTER_API_KEY=...
+TRAVELPAYOUTS_TOKEN=...
+LITEAPI_KEY=...
+```
+
+| Spremenljivka | Kje jo dobiš |
+|---|---|
+| `OPENROUTER_API_KEY` | [openrouter.ai](https://openrouter.ai) (uporabljajo se brezplačni modeli) |
+| `TRAVELPAYOUTS_TOKEN` | [travelpayouts.com](https://www.travelpayouts.com) → API za Aviasales |
+| `LITEAPI_KEY` | [liteapi.travel](https://www.liteapi.travel) (sandbox ključ) |
+
+Neobvezno: `RABBITMQ_URL` (privzeto `amqp://localhost`) in `INTERVAL_PREVERJANJA_MS` (privzeto `60000`).
+
+---
+
+## Zagon
+
+Vsako komponento zaženi v **svojem terminalu**, iz korenske mape projekta:
+
+```bash
+# 1. RabbitMQ (upravljalna stran: http://localhost:15672, guest / guest)
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+
+# 2. gRPC vremenski strežnik (Python)
+source .venv/bin/activate
+python parser/vreme_streznik.py
+
+# 3. statistični proces (poimenovana cev)
+node cevi/statistika.js
+
+# 4. cenovni nadzornik
+cd dogodki && node --env-file=../ai_iskanje/.env cenovni_nadzornik.js
+
+# 5. spletna aplikacija
+cd ai_iskanje && node --env-file=.env server.js
+```
+
+Aplikacija je dostopna na **http://localhost:5002**.
+
+Komponente so med seboj šibko sklopljene: če gRPC strežnik, statistični proces ali RabbitMQ ne teče, aplikacija še vedno deluje, le ustrezni del je označen kot nedosegljiv (indikatorji storitev v glavi strani), povezava pa se samodejno obnovi, ko se storitev vrne.
+
+### Odprti podatki (SURS)
+
+```bash
+node odprti_podatki/server.js
+```
+
+Stran je na **http://localhost:5001**. Podatki se prenesejo s pxweb.stat.si; če povezave ni, se uporabi lokalna kopija `2164466S.px`.
+
+### Samostojni parser
+
+```bash
+python parser/parser.py                  # vse destinacije s seznama
+python parser/parser.py Atene ATH Athens # ena destinacija: ime, IATA, stran na Wikipediji
+```
+
+Podrobnosti so v [`parser/README.md`](parser/README.md).
+
+---
+
+## Uporabljene tehnologije
+
+| Področje | Tehnologija |
+|---|---|
+| Razčlenjevanje spletnih strani | Python, `requests`, `BeautifulSoup` |
+| Odprti podatki | PC-Axis (SURS), lasten razčlenjevalnik v JS |
+| Umetna inteligenca | OpenRouter API (brezplačni LLM modeli), strukturiran JSON odgovor |
+| Zunanji API-ji | Travelpayouts / Aviasales (leti), LiteAPI (hoteli) |
+| Oddaljeni klici | gRPC + Protocol Buffers (Python strežnik ↔ JS odjemalec) |
+| Medprocesna komunikacija | poimenovane cevi (Node `net`) |
+| Dogodkovno vodilo | RabbitMQ (`amqplib`, topic exchange) |
+| Sprotni prenos v brskalnik | Server-Sent Events |
+| Vmesnik | HTML, CSS, JavaScript, Chart.js, Material Symbols |
+
+---
+
+## gRPC storitev
+
+Definicija je v `parser/vreme.proto` (paket `vreme`, storitev `VremenskaStoritev`):
+
+| Klic | Vrsta | Opis |
+|---|---|---|
+| `PridobiVreme` | unary | podnebni podatki ene destinacije (po IATA kodi) |
+| `SeznamDestinacij` | unary | vse destinacije, za katere obstajajo podatki |
+| `NajboljsiMeseci` | unary | meseci z najboljšim vremenom za destinacijo |
+| `OsveziDestinacije` | server streaming | ponovno razčleni Wikipedijo in sproti pošilja napredek |
+
+Po spremembi `.proto` ponovno ustvari Python kodo:
+
+```bash
+cd parser
+python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. vreme.proto
+```
+
+---
+
+## Poimenovana cev
+
+Spletna aplikacija statističnemu procesu pošilja JSON sporočila (eno na vrstico):
+
+| Smer | Sporočilo |
+|---|---|
+| aplikacija → statistika | `{ "tip": "iskanje", "podatki": {...} }` |
+| aplikacija → statistika | `{ "tip": "priporocilo", "podatki": {...} }` |
+| aplikacija → statistika | `{ "tip": "statistika", "id": 7 }` |
+| statistika → aplikacija | `{ "tip": "statistika", "id": 7, "podatki": {...} }` |
+
+Pot cevi: `\\.\pipe\btt-statistika` (Windows) oziroma `<tmp>/btt-statistika.sock` (macOS, Linux). Podatki se hranijo v `data/statistika.json`. Če proces ne teče, odjemalec sporočila hrani v vrsti in se poskuša znova povezati vsake 3 s.
+
+---
+
+## Dogodkovno vodilo (RabbitMQ)
+
+Exchange `btt.dogodki` tipa **topic**:
+
+| Dogodek | Objavi | Prejme |
+|---|---|---|
+| `spremljanje.dodano` | spletna aplikacija | cenovni nadzornik (vrsta `spremljanja`) |
+| `spremljanje.posodobljeno` | spletna aplikacija | cenovni nadzornik |
+| `spremljanje.odstranjeno` | spletna aplikacija | cenovni nadzornik |
+| `cena.preverjena` | cenovni nadzornik | spletna aplikacija (vrsta `obvestila`) → brskalnik prek SSE |
+
+Spremljanja se hranijo v `data/spremljanja.json`, zato ostanejo tudi po ponovnem zagonu.
+
+---
+
+## Prva naloga: XML podatkovni model (`app.py`)
+
+V mapi `data/` so tri povezane XML datoteke (po 10 zapisov):
+
+- **`destinacije.xml`**: kraji, države, IATA kode in regije; identifikator je atribut `id` (npr. `DEST01`).
+- **`vremenski_profili.xml`**: vremenske razmere po mesecih (temperature, deževni dnevi, ocena 0–100), datum `<datumZajema>`, prazne značke `<opozorilo>`; povezava prek `destinacijaId`.
+- **`ponudbe.xml`**: cene letov in hotelov v EUR, število nočitev, datum `<datumOdhoda>`, prazne `<opomba>`; povezava prek `destinacijaId`.
+
+`app.py` (Python 3, brez zunanjih knjižnic) XML deserializira v objekte `Destinacija`, `VremenskiProfil` in `Ponudba`, jih poveže prek `destinacijaId`, filtrira po vnosu uporabnika (npr. ocena vremena ≥ 85, cena let + hotel ≤ 650 €, odhod po 2026-05-01), izpiše tabelo in rezultate shrani v `filtrirano.json` in `filtrirano.xml`.
+
+```bash
+python3 app.py
+```
+
+```text
+ID      | Destinacija           | Datum odhoda | Ocena vremena | Cena let+hotel | Opomba
+--------------------------------------------------------------------------------------------
+PON02   | Algarve (Portugalska) | 2026-06-08   | 95/100        | 610.0 €        | /
+PON03   | Kreta (Grcija)        | 2026-09-10   | 90/100        | 510.0 €        | Zajtrk vkljucen
+PON06   | Krf (Grcija)          | 2026-05-20   | 86/100        | 400.0 €        | Last minute cena
+```
+
+---
+
+## Avtorica
+
+Hana Lia Horvat
